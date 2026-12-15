@@ -11,6 +11,8 @@ enum {
     FELICA_CMD_POLL             = 0x00,
     FELICA_CMD_GET_SYSTEM_CODE  = 0x0c,
     FELICA_CMD_NDA_A4           = 0xa4,
+    FELICA_CMD_NDA_06           = 0x06,
+    FELICA_CMD_NDA_08           = 0x08,
 };
 
 struct felica {

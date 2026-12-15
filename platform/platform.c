@@ -5,6 +5,8 @@
 #include "platform/amvideo.h"
 #include "platform/clock.h"
 #include "platform/dns.h"
+#include "platform/epay.h"
+#include "platform/ewf.h"
 #include "platform/hwmon.h"
 #include "platform/misc.h"
 #include "platform/netenv.h"
@@ -44,6 +46,18 @@ HRESULT platform_hook_init(
         return hr;
     }
 
+    hr = epay_hook_init(&cfg->epay);
+
+    if (FAILED(hr)) {
+        return hr;
+    }
+
+    hr = ewf_hook_init(&cfg->ewf);
+
+    if (FAILED(hr)) {
+        return hr;
+    }
+
     hr = hwmon_hook_init(&cfg->hwmon);
 
     if (FAILED(hr)) {
@@ -74,7 +88,7 @@ HRESULT platform_hook_init(
         return hr;
     }
 
-    hr = vfs_hook_init(&cfg->vfs);
+    hr = vfs_hook_init(&cfg->vfs, game_id, cfg->nusec.game_id);
 
     if (FAILED(hr)) {
         return hr;

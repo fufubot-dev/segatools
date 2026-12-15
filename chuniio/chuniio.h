@@ -132,10 +132,33 @@ void chuni_io_slider_start(chuni_io_slider_callback_t callback);
 void chuni_io_slider_stop(void);
 
 /* Update the RGB lighting on the slider. A pointer to an array of 32 * 3 = 96
-   bytes is supplied. The illuminated areas on the touch slider are some
-   combination of rectangular regions and dividing lines between these regions
-   but the exact mapping of this lighting control buffer is still TBD.
+   bytes is supplied. Each 3 bytes is a color in GBR. Colors are ordered from
+   right to left, alternating between key and divider:
+   Bytes 0-2: Key 16 (rightmost)
+   Bytes 3-5: Divider between key 15 and key 16
+   Bytes 6-8: Key 15
+   Bytes 9-11: Divider between key 14 and key 15
+   Bytes 12-14: Key 14
+   ...
+   Bytes 90-92: Key 1 (leftmost)
+   Bytes 93-95: 00 00 00
 
    Minimum API version: 0x0100 */
 
 void chuni_io_slider_set_leds(const uint8_t *rgb);
+
+/* 初始化虚拟LED控制板. 此函数将在 chuni_io_led_set_colors() 函数调用之前调用.
+   因为机器装有两个15093-06的LED控制板, 所以此函数会被调用两次, 通过nth区分,
+*/
+HRESULT chuni_io_led_init(uint8_t nth);
+
+/* 更新LED点阵屏和两侧IR的LED. 参数rgb为 66 * 3 = 198 的数组.
+   nth 0:
+      Bytes 0-49: LED点阵屏 左5列
+      Bytes 50-52: 左IR
+   nth 1:
+      Bytes 0-59: LED点阵屏 右6列
+      Bytes 60-62: 右IR */
+void chuni_io_led_set_colors(uint8_t nth, const uint8_t *rgb);
+
+/* PS. 不会英语, 注释就全中文写了, 如果有大佬看到, 可以帮忙翻译一下…… */

@@ -12,15 +12,18 @@
 
 #include "chuniio/chuniio.h"
 
+#include "gfxhook/d3d9.h"
+#include "gfxhook/gfx.h"
+
 #include "hook/process.h"
 
-#include "hooklib/gfx.h"
 #include "hooklib/serial.h"
 #include "hooklib/spike.h"
 
 #include "platform/platform.h"
 
 #include "util/dprintf.h"
+#include "util/env.h"
 
 static HMODULE chuni_hook_mod;
 static process_entry_t chuni_startup;
@@ -54,13 +57,18 @@ static DWORD CALLBACK chuni_pre_startup(void)
         dprintf("Failed to load debug helper library!\n");
     }
 
+    /* Disable Sleep And Set Process To High Priorty Class */
+    SetThreadExecutionState(ES_DISPLAY_REQUIRED | ES_CONTINUOUS);
+    SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS);
+
     /* Config load */
 
-    chuni_hook_config_load(&chuni_hook_cfg, L".\\segatools.ini");
+    chuni_hook_config_load(&chuni_hook_cfg, get_config_path());
 
     /* Hook Win32 APIs */
 
-    gfx_hook_init(&chuni_hook_cfg.gfx, chuni_hook_mod);
+    gfx_hook_init(&chuni_hook_cfg.gfx);
+    gfx_d3d9_hook_init(&chuni_hook_cfg.gfx, chuni_hook_mod);
     serial_hook_init();
 
     /* Initialize emulation hooks */
@@ -101,7 +109,7 @@ static DWORD CALLBACK chuni_pre_startup(void)
 
     /* Initialize debug helpers */
 
-    spike_hook_init(L".\\segatools.ini");
+    spike_hook_init(get_config_path());
 
     dprintf("---  End  chuni_pre_startup ---\n");
 

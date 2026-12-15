@@ -31,8 +31,10 @@ static void slider_frame_sync(struct iobuf *src)
 
     for (i = 0 ; i < src->pos && src->bytes[i] != 0xFF ; i++);
 
-    src->pos -= i;
-    memmove(&src->bytes[0], &src->bytes[i], i);
+    if (i > 0) {
+        src->pos -= i;
+        memmove(&src->bytes[0], &src->bytes[i], src->pos);
+    }
 }
 
 static HRESULT slider_frame_accept(const struct iobuf *dest)
@@ -40,7 +42,7 @@ static HRESULT slider_frame_accept(const struct iobuf *dest)
     uint8_t checksum;
     size_t i;
 
-    if (dest->pos < 2 || dest->pos != dest->bytes[2] + 4) {
+    if (dest->pos < 3 || dest->pos != dest->bytes[2] + 4) {
         return S_FALSE;
     }
 

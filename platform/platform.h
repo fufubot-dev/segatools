@@ -5,7 +5,10 @@
 #include "platform/amvideo.h"
 #include "platform/clock.h"
 #include "platform/dns.h"
+#include "platform/epay.h"
+#include "platform/ewf.h"
 #include "platform/hwmon.h"
+#include "platform/hwreset.h"
 #include "platform/misc.h"
 #include "platform/netenv.h"
 #include "platform/nusec.h"
@@ -16,7 +19,10 @@ struct platform_config {
     struct amvideo_config amvideo;
     struct clock_config clock;
     struct dns_config dns;
+    struct epay_config epay;
+    struct ewf_config ewf;
     struct hwmon_config hwmon;
+    struct hwreset_config hwreset;
     struct misc_config misc;
     struct pcbid_config pcbid;
     struct netenv_config netenv;

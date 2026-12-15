@@ -10,5 +10,17 @@ mu3io_lib = static_library(
     sources : [
         'mu3io.c',
         'mu3io.h',
+        'config.c',
+        'config.h',
+    ],
+)
+
+shared_library(
+    'mu3io',
+    name_prefix : '',
+    vs_module_defs : 'mu3io.def',
+    link_with : [
+        mu3io_lib,
+        util_lib,
     ],
 )

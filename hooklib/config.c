@@ -5,15 +5,43 @@
 #include <stddef.h>
 
 #include "hooklib/config.h"
-#include "hooklib/gfx.h"
+#include "hooklib/dvd.h"
+#include "hooklib/touch.h"
 
-void gfx_config_load(struct gfx_config *cfg, const wchar_t *filename)
+void serial_config_load(struct serial_config *cfg, const wchar_t *filename)
+{
+    wchar_t passthrough[256];
+    size_t i;
+
+    assert(cfg != NULL);
+    assert(filename != NULL);
+
+    cfg->enable = GetPrivateProfileIntW(L"serial", L"enable", 1, filename);
+    GetPrivateProfileStringW(
+        L"serial",
+        L"passthrough",
+        L"",
+        passthrough,
+        _countof(passthrough),
+        filename);
+
+    for (i = 0; i < 255; i++) {
+        cfg->passthrough[i] = (char) passthrough[i];
+    }
+}
+
+void dvd_config_load(struct dvd_config *cfg, const wchar_t *filename)
 {
     assert(cfg != NULL);
     assert(filename != NULL);
 
-    cfg->enable = GetPrivateProfileIntW(L"gfx", L"enable", 1, filename);
-    cfg->windowed = GetPrivateProfileIntW(L"gfx", L"windowed", 0, filename);
-    cfg->framed = GetPrivateProfileIntW(L"gfx", L"framed", 1, filename);
-    cfg->monitor = GetPrivateProfileIntW(L"gfx", L"monitor", 0, filename);
+    cfg->enable = GetPrivateProfileIntW(L"dvd", L"enable", 1, filename);
+}
+
+void touch_config_load(struct touch_config *cfg, const wchar_t *filename)
+{
+    assert(cfg != NULL);
+    assert(filename != NULL);
+
+    cfg->enable = GetPrivateProfileIntW(L"touch", L"enable", 1, filename);
 }

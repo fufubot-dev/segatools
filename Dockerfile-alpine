@@ -1,0 +1,8 @@
+# 指定父镜像
+FROM alpine
+LABEL description="Build environment for segatools"
+
+WORKDIR /segatools
+
+RUN sed -i 's/dl-cdn.alpinelinux.org/opentuna.cn/g' /etc/apk/repositories && \
+apk add --no-cache mingw-w64-gcc i686-mingw-w64-gcc zip meson gawk make binutils git bash

@@ -1,0 +1,8 @@
+#pragma once
+
+/*
+ * Generated from VERSION.txt during the build.
+ */
+
+#define SEGATOOLS_VERSION_STRING "@SEGATOOLS_VERSION_STRING@"
+#define SEGATOOLS_VERSION_TEXT "segatools " SEGATOOLS_VERSION_STRING

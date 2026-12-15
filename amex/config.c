@@ -14,6 +14,45 @@
 #include "amex/jvs.h"
 #include "amex/sram.h"
 
+static unsigned int amex_config_get_int_with_fallback(
+        const wchar_t *primary_section,
+        const wchar_t *primary_key,
+        const wchar_t *fallback_section,
+        const wchar_t *fallback_key,
+        unsigned int default_value,
+        const wchar_t *filename)
+{
+    wchar_t value[32];
+
+    assert(primary_section != NULL);
+    assert(primary_key != NULL);
+    assert(fallback_section != NULL);
+    assert(fallback_key != NULL);
+    assert(filename != NULL);
+
+    GetPrivateProfileStringW(
+            primary_section,
+            primary_key,
+            L"",
+            value,
+            _countof(value),
+            filename);
+
+    if (value[0] != L'\0') {
+        return GetPrivateProfileIntW(
+                primary_section,
+                primary_key,
+                default_value,
+                filename);
+    }
+
+    return GetPrivateProfileIntW(
+            fallback_section,
+            fallback_key,
+            default_value,
+            filename);
+}
+
 void ds_config_load(struct ds_config *cfg, const wchar_t *filename)
 {
     assert(cfg != NULL);
@@ -63,7 +102,13 @@ void gpio_config_load(struct gpio_config *cfg, const wchar_t *filename)
 
     for (i = 0 ; i < 8 ; i++) {
         name[5] = L'1' + i;
-        cfg->dipsw[i] = GetPrivateProfileIntW(L"gpio", name, 0, filename);
+        cfg->dipsw[i] = amex_config_get_int_with_fallback(
+                L"gpio",
+                name,
+                L"system",
+                name,
+                0,
+                filename);
     }
 }
 

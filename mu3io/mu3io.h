@@ -7,6 +7,7 @@
 enum {
     MU3_IO_OPBTN_TEST = 0x01,
     MU3_IO_OPBTN_SERVICE = 0x02,
+    MU3_IO_OPBTN_COIN = 0x04,
 };
 
 enum {
@@ -82,3 +83,6 @@ void mu3_io_get_gamebtns(uint8_t *left, uint8_t *right);
    Minimum API version: 0x0100 */
 
 void mu3_io_get_lever(int16_t *pos);
+
+/* 设置GPIO */
+HRESULT mu3_io_set_gpio(uint8_t *payload);

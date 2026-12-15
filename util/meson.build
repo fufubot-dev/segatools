@@ -1,3 +1,9 @@
+configure_file(
+    input : 'segatools-version.h.in',
+    output : 'segatools-version.h',
+    configuration : segatools_version_config,
+)
+
 util_lib = static_library(
     'util',
     include_directories : inc,
@@ -5,19 +11,36 @@ util_lib = static_library(
     c_pch : '../precompiled.h',
     dependencies : [
         capnhook.get_variable('hook_dep'),
+        imagehlp_lib,
     ],
     sources : [
         'async.c',
         'async.h',
         'crc.c',
         'crc.h',
+        'crashlog.c',
+        'crashlog.h',
         'dll-bind.c',
         'dll-bind.h',
         'dprintf.c',
+        'dprintf-hook.c',
         'dprintf.h',
         'dump.c',
         'dump.h',
+        'env.c',
+        'env.h',
+        'fg-detect.c',
+        'fg-detect.h',
+        'get_function_ordinal.c',
+        'get_function_ordinal.h',
+        'lib.c',
+        'lib.h',
+        'ipc.c',
+        'ipc.h',
         'str.c',
         'str.h',
+        'touch-observer.h',
+        'touch-observer-state.c',
+        'touch-observer-win.c',
     ],
 )

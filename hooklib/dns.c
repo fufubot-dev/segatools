@@ -12,6 +12,8 @@
 #include "hook/hr.h"
 #include "hook/table.h"
 
+#include "util/get_function_ordinal.h"
+
 #include "hooklib/dns.h"
 
 /* Latest w32headers does not include DnsQueryEx, so we'll have to "polyfill"
@@ -66,6 +68,13 @@ static int WSAAPI hook_getaddrinfo(
         const ADDRINFOA *pHints,
         ADDRINFOA **ppResult);
 
+static DWORD WINAPI hook_send(
+        SOCKET s,
+        const char* buf,
+        int len,
+        int flags);
+
+
 /* Link pointers */
 
 static DNS_STATUS (WINAPI *next_DnsQuery_A)(
@@ -95,6 +104,13 @@ static int (WSAAPI *next_getaddrinfo)(
         const ADDRINFOA *pHints,
         ADDRINFOA **ppResult);
 
+static DWORD (WINAPI *next_send)(
+        SOCKET s,
+        const char* buf,
+        int len,
+        int flags);
+
+
 static const struct hook_symbol dns_hook_syms_dnsapi[] = {
     {
         .name       = "DnsQuery_A",
@@ -118,6 +134,14 @@ static const struct hook_symbol dns_hook_syms_ws2[] = {
         .patch      = hook_getaddrinfo,
         .link       = (void **) &next_getaddrinfo,
     }
+};
+
+static struct hook_symbol http_hook_syms_ws2[] = {
+    {
+        .name       = "send",
+        .patch      = hook_send,
+        .link       = (void **) &next_send
+    },
 };
 
 static bool dns_hook_initted;
@@ -145,6 +169,18 @@ static void dns_hook_init(void)
             "ws2_32.dll",
             dns_hook_syms_ws2,
             _countof(dns_hook_syms_ws2));
+}
+
+void http_hook_init(){
+    for (size_t i = 0; i < _countof(http_hook_syms_ws2); ++i) {
+        http_hook_syms_ws2[i].ordinal = get_function_ordinal("ws2_32.dll", http_hook_syms_ws2[i].name);
+    }
+
+    hook_table_apply(
+            NULL,
+            "ws2_32.dll",
+            http_hook_syms_ws2,
+            _countof(http_hook_syms_ws2));
 }
 
 HRESULT dns_hook_push(const wchar_t *from_src, const wchar_t *to_src)
@@ -459,4 +495,124 @@ end:
     free(str);
 
     return result;
+}
+
+static bool buf_contains_ascii(const char *buf, size_t len, const char *needle)
+{
+    size_t needle_len = strlen(needle);
+
+    if (len < needle_len) {
+        return false;
+    }
+
+    for (size_t i = 0; i + needle_len <= len; i++) {
+        if (memcmp(buf + i, needle, needle_len) == 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+DWORD WINAPI hook_send(SOCKET s, const char* buf, int len, int flags)
+{
+    if (buf == NULL || len <= 0 || !dns_hook_initted) {
+        return next_send(s, buf, len, flags);
+    }
+
+    if (!buf_contains_ascii(buf, (size_t) len, "HTTP/")) {
+        return next_send(s, buf, len, flags);
+    }
+
+    char *copy = malloc((size_t) len + 1);
+    if (copy == NULL) {
+        return next_send(s, buf, len, flags);
+    }
+
+    memcpy(copy, buf, (size_t) len);
+    copy[len] = '\0';
+
+    char *host_start = strstr(copy, "Host: ");
+    if (host_start != NULL) {
+        char *host_value_start = host_start + 6;
+        char *host_value_end = strstr(host_value_start, "\r\n");
+
+        if (host_value_end != NULL) {
+            size_t value_len = (size_t) (host_value_end - host_value_start);
+            char host_value[256];
+
+            if (value_len > 0 && value_len < sizeof(host_value)) {
+                char to_value[256];
+                bool matched = false;
+
+                memcpy(host_value, host_value_start, value_len);
+                host_value[value_len] = '\0';
+
+                EnterCriticalSection(&dns_hook_lock);
+                for (size_t i = 0; i < dns_hook_nentries; i++) {
+                    struct dns_hook_entry *entry = &dns_hook_entries[i];
+                    char from_value[256];
+
+                    if (entry->from == NULL || entry->to == NULL) {
+                        continue;
+                    }
+
+                    size_t from_len = wcstombs(
+                            from_value,
+                            entry->from,
+                            sizeof(from_value) - 1);
+                    if (from_len == (size_t) -1) {
+                        continue;
+                    }
+                    from_value[from_len] = '\0';
+
+                    if (strcmp(host_value, from_value) == 0) {
+                        size_t to_len = wcstombs(
+                                to_value,
+                                entry->to,
+                                sizeof(to_value) - 1);
+                        if (to_len != (size_t) -1) {
+                            to_value[to_len] = '\0';
+                            matched = true;
+                        }
+                        break;
+                    }
+                }
+                LeaveCriticalSection(&dns_hook_lock);
+
+                if (matched) {
+                    size_t prefix_len = (size_t) (host_start - copy);
+                    size_t tail_offset = (size_t) ((host_value_end + 2) - copy);
+                    size_t tail_len = (size_t) len - tail_offset;
+                    size_t to_len = strlen(to_value);
+                    size_t new_len = prefix_len + 6 + to_len + 2 + tail_len;
+                    char *new_buf = malloc(new_len);
+
+                    if (new_buf != NULL) {
+                        char *p = new_buf;
+
+                        memcpy(p, buf, prefix_len);
+                        p += prefix_len;
+                        memcpy(p, "Host: ", 6);
+                        p += 6;
+                        memcpy(p, to_value, to_len);
+                        p += to_len;
+                        memcpy(p, "\r\n", 2);
+                        p += 2;
+                        if (tail_len > 0) {
+                            memcpy(p, buf + tail_offset, tail_len);
+                        }
+
+                        free(copy);
+                        DWORD result = next_send(s, new_buf, (int) new_len, flags);
+                        free(new_buf);
+                        return result;
+                    }
+                }
+            }
+        }
+    }
+
+    free(copy);
+    return next_send(s, buf, len, flags);
 }

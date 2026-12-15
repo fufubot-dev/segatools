@@ -5,6 +5,12 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#define SERIAL_PASSTHROUGH_MAX_PORTS 128
+#define SERIAL_PASSTHROUGH_NAME_LEN 32
+
+extern char serial_passthrough_filenames[SERIAL_PASSTHROUGH_MAX_PORTS][SERIAL_PASSTHROUGH_NAME_LEN];
+extern int serial_passthrough_filenames_size;
+
 typedef HRESULT (*path_hook_t)(
         const wchar_t *src,
         wchar_t *dest,

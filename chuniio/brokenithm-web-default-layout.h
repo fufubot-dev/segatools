@@ -1,0 +1,25 @@
+#pragma once
+
+static const char brokenithm_default_layout[] =
+    "{\n"
+    "    // Inverted layout mode.\n"
+    "    // Set to \"true\" to have the \"lift\" key at the bottom of the screen rather than the top. \n"
+    "    invert: false,\n"
+    "\n"
+    "    // Vibrate on key press/release\n"
+    "    // Provides simple haptic feedback.\n"
+    "    vibrate: true,\n"
+    "\n"
+    "    // Enable background image.\n"
+    "    // To use a custom image, put a \"bg.jpg\" file in the same folder as Brokenithm.exe\n"
+    "    bgImage: false,\n"
+    "\n"
+    "    // Background Color\n"
+    "    bgColor: \"#000000\",\n"
+    "\n"
+    "    // Key Press Color\n"
+    "    keyColor: \"#FF00FF\",\n"
+    "\n"
+    "    // Lift key color\n"
+    "    lkeyColor: \"#00FFFF\"\n"
+    "}";

@@ -6,6 +6,69 @@ all games.
 Keyboard binding settings use
 [Virtual-Key Codes](https://docs.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes).
 
+## Config Path
+
+The default config file path is `.\segatools.ini`.
+
+You can override the final generated/read path with the `SEGATOOLS_CONFIG_PATH`
+environment variable.
+
+If a sibling `segatools.example.ini` exists next to the final config path,
+Segatools will copy it to `segatools.ini` on startup. If a sibling
+`segatools_custom.ini` also exists, its keys override the example file during
+generation.
+
+If `segatools.example.ini` does not exist, Segatools simply reads
+`segatools.ini` directly and does not perform any merge step.
+
+Example:
+
+```bat
+set SEGATOOLS_CONFIG_PATH=.\another_config.ini
+```
+
+## `[overlay]`
+
+Controls the optional in-game D3D9 overlay used by `chunihook` and `chusanhook`.
+
+### `enable`
+
+Default: `0`
+
+Enable the overlay.
+
+### `toggleKey`
+
+Default: `0x7B` (`VK_F12`)
+
+Toggle the overlay on or off.
+
+### `captureMouse`
+
+Default: `0`
+
+When enabled, the overlay captures mouse and keyboard input while visible.
+
+### `showFps`
+
+Default: `1`
+
+Show the current frame rate in the overlay.
+
+### `showStatus`
+
+Default: `1`
+
+Show basic overlay status text.
+
+### `compat`
+
+Default: `1`
+
+Enable the compatibility path for the D3D9 overlay hook. This avoids pushing
+the hook DLL as a replacement `d3d9.dll`, which is safer when other third-party
+DX9 hooks or other third-party hook DLLs are also present.
+
 ## `[aime]`
 
 Controls emulation of the Aime card reader assembly.
@@ -30,12 +93,20 @@ Default: `DEVICE\felica.txt`
 
 Path to a text file containing a FeliCa e-cash card IDm serial number.
 
+### `aimeGen`
+
+Default: `0`
+
+If no configured Aime, FeliCa, or Mifare card file exists, generate a random
+Aime card and write it to `aimePath`. When enabled, this takes priority over
+`felicaGen`.
+
 ### `felicaGen`
 
 Default: `1`
 
-Whether to generate a random FeliCa ID if the file at `felicaPath` does not
-exist.
+If no configured card file exists and `aimeGen` is disabled, generate a random
+FeliCa ID and write it to `felicaPath`.
 
 ### `scan`
 

@@ -5,28 +5,35 @@
 #pragma pack(push, 1)
 
 enum {
-    SG_NFC_CMD_GET_FW_VERSION       = 0x30,
-    SG_NFC_CMD_GET_HW_VERSION       = 0x32,
-    SG_NFC_CMD_RADIO_ON             = 0x40,
-    SG_NFC_CMD_RADIO_OFF            = 0x41,
-    SG_NFC_CMD_POLL                 = 0x42,
-    SG_NFC_CMD_MIFARE_SELECT_TAG    = 0x43,
-    SG_NFC_CMD_MIFARE_SET_KEY_BANA  = 0x50,
-    SG_NFC_CMD_MIFARE_READ_BLOCK    = 0x52,
-    SG_NFC_CMD_MIFARE_SET_KEY_AIME  = 0x54,
-    SG_NFC_CMD_MIFARE_AUTHENTICATE  = 0x55, /* guess based on time sent */
-    SG_NFC_CMD_RESET                = 0x62,
-    SG_NFC_CMD_FELICA_ENCAP         = 0x71,
+    SG_NFC_CMD_GET_FW_VERSION           = 0x30,
+    SG_NFC_CMD_GET_HW_VERSION           = 0x32,
+    SG_NFC_CMD_RADIO_ON                 = 0x40,
+    SG_NFC_CMD_RADIO_OFF                = 0x41,
+    SG_NFC_CMD_POLL                     = 0x42,
+    SG_NFC_CMD_MIFARE_SELECT_TAG        = 0x43,
+    SG_NFC_CMD_MIFARE_SET_KEY_A         = 0x50,
+    SG_NFC_CMD_MIFARE_AUTHENTICATE_A    = 0x51,
+    SG_NFC_CMD_MIFARE_SET_KEY_B         = 0x54,
+    SG_NFC_CMD_MIFARE_AUTHENTICATE_B    = 0x55,
+    SG_NFC_CMD_MIFARE_SET_KEY_BANA      = 0x50,
+    SG_NFC_CMD_MIFARE_AUTHENTICATE_BANA = 0x51,
+    SG_NFC_CMD_MIFARE_READ_BLOCK        = 0x52,
+    SG_NFC_CMD_MIFARE_SET_KEY_AIME      = 0x54,
+    SG_NFC_CMD_MIFARE_AUTHENTICATE      = 0x55,
+    SG_NFC_CMD_UNKNOW0                  = 0x60, /* maybe some stuff about AimePay*/
+    SG_NFC_CMD_UNKNOW1                  = 0x61,
+    SG_NFC_CMD_RESET                    = 0x62,
+    SG_NFC_CMD_FELICA_ENCAP             = 0x71,
 };
 
 struct sg_nfc_res_get_fw_version {
     struct sg_res_header res;
-    char version[23];
+    char version[1];
 };
 
 struct sg_nfc_res_get_hw_version {
     struct sg_res_header res;
-    char version[23];
+    char version[9];
 };
 
 struct sg_nfc_req_mifare_set_key {

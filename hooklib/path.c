@@ -1,4 +1,7 @@
 #include <windows.h>
+#include <shellapi.h>
+#include <shlwapi.h>
+#include <imagehlp.h>
 
 #include <assert.h>
 #include <stdbool.h>
@@ -8,8 +11,13 @@
 
 #include "hook/hr.h"
 #include "hook/table.h"
+#include "hooklib/custom_serial_hook.h"
+#include "util/dprintf.h"
 
 #include "hooklib/path.h"
+
+char serial_passthrough_filenames[SERIAL_PASSTHROUGH_MAX_PORTS][SERIAL_PASSTHROUGH_NAME_LEN];
+int serial_passthrough_filenames_size = 0;
 
 /* Helpers */
 
@@ -93,6 +101,87 @@ static BOOL WINAPI hook_GetFileAttributesExW(
         GET_FILEEX_INFO_LEVELS fInfoLevelId,
         void *lpFileInformation);
 
+static BOOL WINAPI hook_RemoveDirectoryA(const char *lpFileName);
+
+static BOOL WINAPI hook_RemoveDirectoryW(const wchar_t *lpFileName);
+
+static BOOL WINAPI hook_PathFileExistsA(LPCSTR pszPath);
+
+static BOOL WINAPI hook_PathFileExistsW(LPCWSTR pszPath);
+
+static BOOL WINAPI hook_MoveFileA(
+        const char *lpExistingFileName,
+        const char *lpNewFileName);
+
+static BOOL WINAPI hook_MoveFileW(
+        const wchar_t *lpExistingFileName,
+        const wchar_t *lpNewFileName);
+
+static BOOL WINAPI hook_MoveFileExA(
+        const char *lpExistingFileName,
+        const char *lpNewFileName,
+        uint32_t dwFlags);
+
+static BOOL WINAPI hook_MoveFileExW(
+        const wchar_t *lpExistingFileName,
+        const wchar_t *lpNewFileName,
+        uint32_t dwFlags);
+
+
+static BOOL WINAPI hook_CopyFileA(
+        const LPCSTR lpExistingFileName,
+        const LPCSTR lpNewFileName,
+        BOOL   bFailIfExists
+);
+
+static BOOL WINAPI hook_CopyFileW(
+        const LPCWSTR  lpExistingFileName,
+        const LPCWSTR  lpNewFileName,
+        BOOL   bFailIfExists
+);
+
+static BOOL WINAPI hook_CopyFileExA(
+        LPCSTR             lpExistingFileName,
+        LPCSTR             lpNewFileName,
+        LPPROGRESS_ROUTINE lpProgressRoutine,
+        LPVOID             lpData,
+        LPBOOL             pbCancel,
+        DWORD              dwCopyFlags
+);
+
+static BOOL WINAPI hook_CopyFileExW(
+        LPCWSTR            lpExistingFileName,
+        LPCWSTR            lpNewFileName,
+        LPPROGRESS_ROUTINE lpProgressRoutine,
+        LPVOID             lpData,
+        LPBOOL             pbCancel,
+        DWORD              dwCopyFlags
+);
+
+static BOOL WINAPI hook_ReplaceFileA(
+        const char *lpReplacedFileName,
+        const char *lpReplacementFileName,
+        const char *lpBackupFileName,
+        uint32_t dwReplaceFlags,
+        void *lpExclude,
+        void *lpReserved);
+
+static BOOL WINAPI hook_ReplaceFileW(
+        const wchar_t *lpReplacedFileName,
+        const wchar_t *lpReplacementFileName,
+        const wchar_t *lpBackupFileName,
+        uint32_t dwReplaceFlags,
+        void *lpExclude,
+        void *lpReserved);
+
+static BOOL WINAPI hook_DeleteFileA(const char *lpFileName);
+
+static BOOL WINAPI hook_DeleteFileW(const wchar_t *lpFileName);
+
+static int WINAPI hook_SHCreateDirectoryExW(HWND hwnd, LPCWSTR pszPath, const SECURITY_ATTRIBUTES *psa);
+
+
+
 /* Link pointers */
 
 static BOOL (WINAPI *next_CreateDirectoryA)(
@@ -169,9 +258,89 @@ static BOOL (WINAPI *next_GetFileAttributesExW)(
         GET_FILEEX_INFO_LEVELS fInfoLevelId,
         void *lpFileInformation);
 
+static BOOL (WINAPI *next_RemoveDirectoryA)(const char *lpFileName);
+
+static BOOL (WINAPI *next_RemoveDirectoryW)(const wchar_t *lpFileName);
+
+static BOOL (WINAPI *next_PathFileExistsA)(LPCSTR pszPath);
+
+static BOOL (WINAPI *next_PathFileExistsW)(LPCWSTR pszPath);
+
+static BOOL (WINAPI *next_MoveFileA)(
+        const char *lpExistingFileName,
+        const char *lpNewFileName);
+
+static BOOL (WINAPI *next_MoveFileW)(
+        const wchar_t *lpExistingFileName,
+        const wchar_t *lpNewFileName);
+
+static BOOL (WINAPI *next_MoveFileExA)(
+        const char *lpExistingFileName,
+        const char *lpNewFileName,
+        uint32_t dwFlags);
+
+static BOOL (WINAPI *next_MoveFileExW)(
+        const wchar_t *lpExistingFileName,
+        const wchar_t *lpNewFileName,
+        uint32_t dwFlags);
+
+static BOOL (WINAPI *next_CopyFileA)(
+        const LPCSTR lpExistingFileName,
+        const LPCSTR lpNewFileName,
+        BOOL   bFailIfExists
+);
+
+static BOOL (WINAPI *next_CopyFileW)(
+        const LPCWSTR  lpExistingFileName,
+        const LPCWSTR  lpNewFileName,
+        BOOL   bFailIfExists
+);
+
+static BOOL (WINAPI *next_CopyFileExA)(
+        LPCSTR             lpExistingFileName,
+        LPCSTR             lpNewFileName,
+        LPPROGRESS_ROUTINE lpProgressRoutine,
+        LPVOID             lpData,
+        LPBOOL             pbCancel,
+        DWORD              dwCopyFlags
+);
+
+static BOOL (WINAPI *next_CopyFileExW)(
+        LPCWSTR            lpExistingFileName,
+        LPCWSTR            lpNewFileName,
+        LPPROGRESS_ROUTINE lpProgressRoutine,
+        LPVOID             lpData,
+        LPBOOL             pbCancel,
+        DWORD              dwCopyFlags
+);
+
+static BOOL (WINAPI *next_ReplaceFileA)(
+        const char *lpReplacedFileName,
+        const char *lpReplacementFileName,
+        const char *lpBackupFileName,
+        uint32_t dwReplaceFlags,
+        void *lpExclude,
+        void *lpReserved);
+
+static BOOL (WINAPI *next_ReplaceFileW)(
+        const wchar_t *lpReplacedFileName,
+        const wchar_t *lpReplacementFileName,
+        const wchar_t *lpBackupFileName,
+        uint32_t dwReplaceFlags,
+        void *lpExclude,
+        void *lpReserved);
+
+static BOOL (WINAPI *next_DeleteFileA)(const char *lpFileName);
+
+static BOOL (WINAPI *next_DeleteFileW)(const wchar_t *lpFileName);
+
+static int (WINAPI *next_SHCreateDirectoryExW)(HWND hwnd, LPCWSTR pszPath, const SECURITY_ATTRIBUTES *psa);
+
+
+
 /* Hook table */
 
-static const struct hook_symbol path_hook_syms[] = {
+static const struct hook_symbol path_hook_syms_kernel32[] = {
     {
         .name   = "CreateDirectoryA",
         .patch  = hook_CreateDirectoryA,
@@ -228,8 +397,93 @@ static const struct hook_symbol path_hook_syms[] = {
         .name   = "GetFileAttributesExW",
         .patch  = hook_GetFileAttributesExW,
         .link   = (void **) &next_GetFileAttributesExW,
+    }, {
+        .name   = "RemoveDirectoryA",
+        .patch  = hook_RemoveDirectoryA,
+        .link   = (void **) &next_RemoveDirectoryA,
+    }, {
+        .name   = "RemoveDirectoryW",
+        .patch  = hook_RemoveDirectoryW,
+        .link   = (void **) &next_RemoveDirectoryW,
+    }, {
+        .name   = "PathFileExistsA",
+        .patch  = hook_PathFileExistsA,
+        .link   = (void **) &next_PathFileExistsA,
+    }, {
+        .name   = "PathFileExistsW",
+        .patch  = hook_PathFileExistsW,
+        .link   = (void **) &next_PathFileExistsW,
+    }, {
+        .name   = "MoveFileA",
+        .patch  = hook_MoveFileA,
+        .link   = (void **) &next_MoveFileA,
+    }, {
+        .name   = "MoveFileW",
+        .patch  = hook_MoveFileW,
+        .link   = (void **) &next_MoveFileW,
+    }, {
+        .name   = "MoveFileExA",
+        .patch  = hook_MoveFileExA,
+        .link   = (void **) &next_MoveFileExA,
+    }, {
+        .name   = "MoveFileExW",
+        .patch  = hook_MoveFileExW,
+        .link   = (void **) &next_MoveFileExW,
+    }, {
+        .name   = "CopyFileA",
+        .patch  = hook_CopyFileA,
+        .link   = (void **) &next_CopyFileA,
+    }, {
+        .name   = "CopyFileW",
+        .patch  = hook_CopyFileW,
+        .link   = (void **) &next_CopyFileW,
+    }, {
+        .name   = "CopyFileExA",
+        .patch  = hook_CopyFileExA,
+        .link   = (void **) &next_CopyFileExA,
+    }, {
+        .name   = "CopyFileExW",
+        .patch  = hook_CopyFileExW,
+        .link   = (void **) &next_CopyFileExW,
+    }, {
+        .name   = "ReplaceFileA",
+        .patch  = hook_ReplaceFileA,
+        .link   = (void **) &next_ReplaceFileA,
+    }, {
+        .name   = "ReplaceFileW",
+        .patch  = hook_ReplaceFileW,
+        .link   = (void **) &next_ReplaceFileW,
+    }, {
+        .name   = "DeleteFileA",
+        .patch  = hook_DeleteFileA,
+        .link   = (void **) &next_DeleteFileA,
+    }, {
+        .name   = "DeleteFileW",
+        .patch  = hook_DeleteFileW,
+        .link   = (void **) &next_DeleteFileW,
     }
 };
+
+static const struct hook_symbol path_hook_syms_shell32[] = {
+    {
+        .name   = "SHCreateDirectoryExW",
+        .patch  = hook_SHCreateDirectoryExW,
+        .link   = (void **) &next_SHCreateDirectoryExW,
+    }
+};
+
+static const struct hook_symbol path_hook_syms_shlwapi[] = {
+    {
+        .name   = "PathFileExistsA",
+        .patch  = hook_PathFileExistsA,
+        .link   = (void **) &next_PathFileExistsA,
+    }, {
+        .name   = "PathFileExistsW",
+        .patch  = hook_PathFileExistsW,
+        .link   = (void **) &next_PathFileExistsW,
+    }
+};
+
 
 static bool path_hook_initted;
 static CRITICAL_SECTION path_hook_lock;
@@ -288,8 +542,20 @@ void path_hook_insert_hooks(HMODULE target)
     hook_table_apply(
             target,
             "kernel32.dll",
-            path_hook_syms,
-            _countof(path_hook_syms));
+            path_hook_syms_kernel32,
+            _countof(path_hook_syms_kernel32));
+
+    hook_table_apply(
+            target,
+            "shell32.dll",
+            path_hook_syms_shell32,
+            _countof(path_hook_syms_shell32));
+
+    hook_table_apply(
+            target,
+            "shlwapi.dll",
+            path_hook_syms_shlwapi,
+            _countof(path_hook_syms_shlwapi));
 }
 
 static BOOL path_transform_a(char **out, const char *src)
@@ -361,7 +627,7 @@ end:
     return ok;
 }
 
-static BOOL path_transform_w(wchar_t **out, const wchar_t *src)
+BOOL path_transform_w(wchar_t **out, const wchar_t *src)
 {
     BOOL ok;
     HRESULT hr;
@@ -567,14 +833,19 @@ static HANDLE WINAPI hook_CreateFileA(
         return INVALID_HANDLE_VALUE;
     }
 
+    const char *filename = trans ? trans : lpFileName;
     result = next_CreateFileA(
-            trans ? trans : lpFileName,
+            filename,
             dwDesiredAccess,
             dwShareMode,
             lpSecurityAttributes,
             dwCreationDisposition,
             dwFlagsAndAttributes,
             hTemplateFile);
+
+    if (result != INVALID_HANDLE_VALUE) {
+        custom_serial_track_handle_a(filename, result);
+    }
 
     free(trans);
 
@@ -600,14 +871,19 @@ static HANDLE WINAPI hook_CreateFileW(
         return INVALID_HANDLE_VALUE;
     }
 
+    const wchar_t *filename = trans ? trans : lpFileName;
     result = next_CreateFileW(
-            trans ? trans : lpFileName,
+            filename,
             dwDesiredAccess,
             dwShareMode,
             lpSecurityAttributes,
             dwCreationDisposition,
             dwFlagsAndAttributes,
             hTemplateFile);
+
+    if (result != INVALID_HANDLE_VALUE) {
+        custom_serial_track_handle_w(filename, result);
+    }
 
     free(trans);
 
@@ -802,3 +1078,500 @@ static BOOL WINAPI hook_GetFileAttributesExW(
 
     return ok;
 }
+
+static BOOL WINAPI hook_RemoveDirectoryA(const char *lpFileName)
+{
+    char *trans;
+    BOOL ok;
+
+    ok = path_transform_a(&trans, lpFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = next_RemoveDirectoryA(trans ? trans : lpFileName);
+
+    free(trans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_RemoveDirectoryW(const wchar_t *lpFileName)
+{
+    wchar_t *trans;
+    BOOL ok;
+
+    ok = path_transform_w(&trans, lpFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = next_RemoveDirectoryW(trans ? trans : lpFileName);
+
+    free(trans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_PathFileExistsA(LPCSTR pszPath)
+{
+    char *trans;
+    BOOL ok;
+
+    ok = path_transform_a(&trans, pszPath);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = next_PathFileExistsA(trans ? trans : pszPath);
+
+    free(trans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_PathFileExistsW(LPCWSTR pszPath)
+{
+    wchar_t *trans;
+    BOOL ok;
+
+    ok = path_transform_w(&trans, pszPath);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = next_PathFileExistsW(trans ? trans : pszPath);
+
+    free(trans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_MoveFileA(
+        const char *lpExistingFileName,
+        const char *lpNewFileName)
+{
+    char *oldTrans;
+    char *newTrans;
+    BOOL ok;
+
+    ok = path_transform_a(&oldTrans, lpExistingFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_a(&newTrans, lpNewFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_MoveFileA(
+        oldTrans ? oldTrans : lpExistingFileName,
+        newTrans ? newTrans : lpNewFileName);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_MoveFileW(
+        const wchar_t *lpExistingFileName,
+        const wchar_t *lpNewFileName)
+{
+    wchar_t *oldTrans;
+    wchar_t *newTrans;
+    BOOL ok;
+
+    ok = path_transform_w(&oldTrans, lpExistingFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_w(&newTrans, lpNewFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_MoveFileW(
+        oldTrans ? oldTrans : lpExistingFileName,
+        newTrans ? newTrans : lpNewFileName);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_MoveFileExA(
+        const char *lpExistingFileName,
+        const char *lpNewFileName,
+        uint32_t dwFlags)
+{
+    char *oldTrans;
+    char *newTrans;
+    BOOL ok;
+
+    ok = path_transform_a(&oldTrans, lpExistingFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_a(&newTrans, lpNewFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_MoveFileExA(
+        oldTrans ? oldTrans : lpExistingFileName,
+        newTrans ? newTrans : lpNewFileName,
+        dwFlags);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_MoveFileExW(
+        const wchar_t *lpExistingFileName,
+        const wchar_t *lpNewFileName,
+        uint32_t dwFlags)
+{
+    wchar_t *oldTrans;
+    wchar_t *newTrans;
+    BOOL ok;
+
+    ok = path_transform_w(&oldTrans, lpExistingFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_w(&newTrans, lpNewFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_MoveFileExW(
+        oldTrans ? oldTrans : lpExistingFileName,
+        newTrans ? newTrans : lpNewFileName,
+        dwFlags);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_CopyFileA(
+        const LPCSTR lpExistingFileName,
+        const LPCSTR lpNewFileName,
+        BOOL   bFailIfExists
+)
+{
+    char *oldTrans;
+    char *newTrans;
+    BOOL ok;
+
+    ok = path_transform_a(&oldTrans, lpExistingFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_a(&newTrans, lpNewFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_CopyFileA(
+        oldTrans ? oldTrans : lpExistingFileName,
+        newTrans ? newTrans : lpNewFileName,
+        bFailIfExists);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_CopyFileW(
+        const LPCWSTR  lpExistingFileName,
+        const LPCWSTR  lpNewFileName,
+        BOOL   bFailIfExists
+) {
+    wchar_t *oldTrans;
+    wchar_t *newTrans;
+    BOOL ok;
+
+    ok = path_transform_w(&oldTrans, lpExistingFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_w(&newTrans, lpNewFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_CopyFileW(
+        oldTrans ? oldTrans : lpExistingFileName,
+        newTrans ? newTrans : lpNewFileName,
+        bFailIfExists);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_CopyFileExA(
+        LPCSTR             lpExistingFileName,
+        LPCSTR             lpNewFileName,
+        LPPROGRESS_ROUTINE lpProgressRoutine,
+        LPVOID             lpData,
+        LPBOOL             pbCancel,
+        DWORD              dwCopyFlags
+)
+{
+    char *oldTrans;
+    char *newTrans;
+    BOOL ok;
+
+    ok = path_transform_a(&oldTrans, lpExistingFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_a(&newTrans, lpNewFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_CopyFileExA(
+        oldTrans ? oldTrans : lpExistingFileName,
+        newTrans ? newTrans : lpNewFileName,
+        lpProgressRoutine,
+        lpData,
+        pbCancel,
+        dwCopyFlags);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_CopyFileExW(
+        LPCWSTR            lpExistingFileName,
+        LPCWSTR            lpNewFileName,
+        LPPROGRESS_ROUTINE lpProgressRoutine,
+        LPVOID             lpData,
+        LPBOOL             pbCancel,
+        DWORD              dwCopyFlags
+)
+{
+    wchar_t *oldTrans;
+    wchar_t *newTrans;
+    BOOL ok;
+
+    ok = path_transform_w(&oldTrans, lpExistingFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_w(&newTrans, lpNewFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_CopyFileExW(
+        oldTrans ? oldTrans : lpExistingFileName,
+        newTrans ? newTrans : lpNewFileName,
+        lpProgressRoutine,
+        lpData,
+        pbCancel,
+        dwCopyFlags);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_ReplaceFileA(
+        const char *lpReplacedFileName,
+        const char *lpReplacementFileName,
+        const char *lpBackupFileName,
+        uint32_t dwReplaceFlags,
+        void *lpExclude,
+        void *lpReserved)
+{
+    char *oldTrans;
+    char *newTrans;
+    BOOL ok;
+
+    ok = path_transform_a(&oldTrans, lpReplacedFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_a(&newTrans, lpReplacementFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_ReplaceFileA(
+        oldTrans ? oldTrans : lpReplacedFileName,
+        newTrans ? newTrans : lpReplacementFileName,
+        lpBackupFileName,
+        dwReplaceFlags,
+        lpExclude,
+        lpReserved);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_ReplaceFileW(
+        const wchar_t *lpReplacedFileName,
+        const wchar_t *lpReplacementFileName,
+        const wchar_t *lpBackupFileName,
+        uint32_t dwReplaceFlags,
+        void *lpExclude,
+        void *lpReserved)
+{
+    wchar_t *oldTrans;
+    wchar_t *newTrans;
+    BOOL ok;
+
+    ok = path_transform_w(&oldTrans, lpReplacedFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = path_transform_w(&newTrans, lpReplacementFileName);
+
+    if (!ok) {
+        free(oldTrans);
+
+        return FALSE;
+    }
+
+    ok = next_ReplaceFileW(
+        oldTrans ? oldTrans : lpReplacedFileName,
+        newTrans ? newTrans : lpReplacementFileName,
+        lpBackupFileName,
+        dwReplaceFlags,
+        lpExclude,
+        lpReserved);
+
+    free(oldTrans);
+    free(newTrans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_DeleteFileA(const char *lpFileName)
+{
+    char *trans;
+    BOOL ok;
+
+    ok = path_transform_a(&trans, lpFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = next_DeleteFileA(trans ? trans: lpFileName);
+
+    free(trans);
+
+    return ok;
+}
+
+static BOOL WINAPI hook_DeleteFileW(const wchar_t *lpFileName)
+{
+    wchar_t *trans;
+    BOOL ok;
+
+    ok = path_transform_w(&trans, lpFileName);
+
+    if (!ok) {
+        return FALSE;
+    }
+
+    ok = next_DeleteFileW(trans ? trans: lpFileName);
+
+    free(trans);
+
+    return ok;
+}
+
+static int WINAPI hook_SHCreateDirectoryExW(
+        HWND hwnd,
+        LPCWSTR pszPath,
+        const SECURITY_ATTRIBUTES *psa)
+{
+    wchar_t *trans;
+    int result;
+
+    if (!path_transform_w(&trans, pszPath)) {
+        return ERROR_BAD_PATHNAME;
+    }
+
+    result = next_SHCreateDirectoryExW(
+            hwnd,
+            trans ? trans : pszPath,
+            psa);
+
+    free(trans);
+
+    return result;
+}
+
+
+
+

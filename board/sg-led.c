@@ -1,6 +1,7 @@
 #include <windows.h>
 
 #include <assert.h>
+#include <stdio.h>
 
 #include "board/sg-cmd.h"
 #include "board/sg-led.h"
@@ -67,8 +68,12 @@ static void sg_led_dprintfv(
         const char *fmt,
         va_list ap)
 {
-    dprintf("RGB LED %02x: ", led->addr);
-    dprintfv(fmt, ap);
+    char body[256];
+    char line[320];
+
+    vsnprintf(body, sizeof(body), fmt, ap);
+    snprintf(line, sizeof(line), "RGB LED %02x: %s", led->addr, body);
+    dprintf("%s", line);
 }
 
 static void sg_led_dprintf(

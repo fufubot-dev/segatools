@@ -1,0 +1,107 @@
+name: Build and Release DLLs
+
+on:
+  push:
+    branches: [ "master", "main" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "master", "main" ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional tag name to publish a formal GitHub Release (leave empty to update nightly prerelease)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install MinGW-w64 POSIX Toolchain & Build Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          build-essential \
+          git \
+          make \
+          meson \
+          ninja-build \
+          pkg-config \
+          python3 \
+          mingw-w64 \
+          zip
+
+    - name: Build 32-bit & 64-bit Packages (dist-posix)
+      run: make dist-posix
+
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: segatools-dist
+        path: |
+          build/zip-posix/*.zip
+          build/build64-posix/**/*.dll
+          build/build32-posix/**/*.dll
+
+    - name: Upload Release Zips
+      if: github.event_name != 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: segatools-release-zips
+        path: build/zip-posix/*.zip
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Download Release Zips
+      uses: actions/download-artifact@v4
+      with:
+        name: segatools-release-zips
+        path: release-zips
+
+    - name: Publish GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+      run: |
+        set -euo pipefail
+        if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+          TAG="${GITHUB_REF_NAME}"
+          TITLE="Segatools (fufubot fork) ${TAG}"
+          PRERELEASE_FLAG=""
+        elif [[ -n "${INPUT_RELEASE_TAG}" ]]; then
+          TAG="${INPUT_RELEASE_TAG}"
+          TITLE="Segatools (fufubot fork) ${TAG}"
+          PRERELEASE_FLAG=""
+        else
+          TAG="nightly"
+          TITLE="Segatools (fufubot fork) Nightly (${GITHUB_SHA::7})"
+          PRERELEASE_FLAG="--prerelease"
+        fi
+
+        NOTES="Automated public build from commit \`${GITHUB_SHA}\` (\`${GITHUB_REF_NAME}\`)."
+
+        if gh release view "${TAG}" >/dev/null 2>&1; then
+          if [[ "${TAG}" == "nightly" ]]; then
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs/tags/nightly" -X PATCH -f sha="${GITHUB_SHA}" -F force=true
+          fi
+          gh release edit "${TAG}" --title "${TITLE}" --notes "${NOTES}" ${PRERELEASE_FLAG}
+          gh release upload "${TAG}" release-zips/*.zip --clobber
+        else
+          gh release create "${TAG}" release-zips/*.zip \
+            --title "${TITLE}" \
+            --notes "${NOTES}" \
+            --target "${GITHUB_SHA}" \
+            ${PRERELEASE_FLAG}
+        fi

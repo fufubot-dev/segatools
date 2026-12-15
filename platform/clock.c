@@ -16,6 +16,8 @@ static DWORD WINAPI my_GetTimeZoneInformation(TIME_ZONE_INFORMATION *tzinfo);
 static BOOL WINAPI my_SetLocalTime(SYSTEMTIME *in);
 static BOOL WINAPI my_SetSystemTime(SYSTEMTIME *in);
 static BOOL WINAPI my_SetTimeZoneInformation(TIME_ZONE_INFORMATION *tzinfo);
+static BOOL WINAPI my_SetDynamicTimeZoneInformation(
+        const DYNAMIC_TIME_ZONE_INFORMATION *in);
 
 static BOOL (WINAPI * next_GetSystemTimeAsFileTime)(FILETIME *out);
 static int64_t clock_current_day;
@@ -52,6 +54,9 @@ static const struct hook_symbol clock_write_hook_syms[] = {
     }, {
         .name   = "SetTimeZoneInformation",
         .patch  = my_SetTimeZoneInformation,
+    }, {
+        .name   = "SetDynamicTimeZoneInformation",
+        .patch  = my_SetDynamicTimeZoneInformation,
     },
 };
 
@@ -216,7 +221,17 @@ static BOOL WINAPI my_SetSystemTime(SYSTEMTIME *in)
 
 static BOOL WINAPI my_SetTimeZoneInformation(TIME_ZONE_INFORMATION *in)
 {
+    (void) in;
     dprintf("Clock: Blocked timezone update\n");
+
+    return TRUE;
+}
+
+static BOOL WINAPI my_SetDynamicTimeZoneInformation(
+        const DYNAMIC_TIME_ZONE_INFORMATION *in)
+{
+    (void) in;
+    dprintf("Clock: Blocked dynamic timezone update\n");
 
     return TRUE;
 }

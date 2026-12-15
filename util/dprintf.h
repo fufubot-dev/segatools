@@ -9,14 +9,20 @@
 #define DPRINTF_CHK
 #endif
 
-#ifndef NDEBUG
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void dprintf(const char *fmt, ...) DPRINTF_CHK;
 void dprintfv(const char *fmt, va_list ap);
 void dwprintf(const wchar_t *fmt, ...);
 void dwprintfv(const wchar_t *fmt, va_list ap);
-#else
-#define dprintf(...)
-#define dprintfv(fmt, ap)
-#define dwprintf(...)
-#define dwprintfv(fmt, ap)
+
+typedef void (*dprintf_hook_fn)(const char *line, void *ctx);
+
+void dprintf_register_hook(dprintf_hook_fn hook, void *ctx);
+void dprintf_hook_invoke(const char *line);
+
+#ifdef __cplusplus
+}
 #endif

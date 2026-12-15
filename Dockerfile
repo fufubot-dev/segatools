@@ -18,7 +18,10 @@ COPY aimeio aimeio
 COPY amex amex
 COPY board board
 COPY chunihook chunihook
+COPY chusanhook chusanhook
 COPY chuniio chuniio
+COPY cmhook cmhook
+COPY cmio cmio
 COPY dist dist
 COPY divahook divahook
 COPY divaio divaio

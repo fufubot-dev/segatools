@@ -6,19 +6,27 @@
 #include "board/sg-reader.h"
 #include "board/vfd.h"
 
+#include "gfxhook/d3d9.h"
+#include "gfxhook/d3d11.h"
+#include "gfxhook/dxgi.h"
+#include "gfxhook/gfx.h"
+
 #include "hook/process.h"
 
-#include "hooklib/serial.h"
+#include "hooklib/custom_serial_hook.h"
+#include "hooklib/dvd.h"
 #include "hooklib/spike.h"
 
 #include "mu3hook/config.h"
 #include "mu3hook/io4.h"
 #include "mu3hook/mu3-dll.h"
-#include "mu3hook/unity.h"
 
 #include "platform/platform.h"
 
+#include "unityhook/hook.h"
+
 #include "util/dprintf.h"
+#include "util/env.h"
 
 static HMODULE mu3_hook_mod;
 static process_entry_t mu3_startup;
@@ -32,12 +40,16 @@ static DWORD CALLBACK mu3_pre_startup(void)
 
     /* Load config */
 
-    mu3_hook_config_load(&mu3_hook_cfg, L".\\segatools.ini");
+    mu3_hook_config_load(&mu3_hook_cfg, get_config_path());
 
     /* Hook Win32 APIs */
 
-    gfx_hook_init(&mu3_hook_cfg.gfx, mu3_hook_mod);
-    serial_hook_init();
+    dvd_hook_init(&mu3_hook_cfg.dvd, mu3_hook_mod);
+    gfx_hook_init(&mu3_hook_cfg.gfx);
+    gfx_d3d9_hook_init(&mu3_hook_cfg.gfx, mu3_hook_mod);
+    gfx_d3d11_hook_init(&mu3_hook_cfg.gfx, mu3_hook_mod);
+    gfx_dxgi_hook_init(&mu3_hook_cfg.gfx, mu3_hook_mod);
+    custom_serial_hook_init(&mu3_hook_cfg.serial);
 
     /* Initialize emulation hooks */
 
@@ -69,7 +81,7 @@ static DWORD CALLBACK mu3_pre_startup(void)
         goto fail;
     }
 
-    hr = mu3_io4_hook_init();
+    hr = mu3_io4_hook_init(&mu3_hook_cfg.io4);
 
     if (FAILED(hr)) {
         goto fail;
@@ -80,11 +92,11 @@ static DWORD CALLBACK mu3_pre_startup(void)
        There seems to be an issue with other DLL hooks if `LoadLibraryW` is
        hooked earlier in the `mu3hook` initialization. */
 
-    unity_hook_init();
+    unity_hook_init(&mu3_hook_cfg.unity, mu3_hook_mod, NULL);
 
     /* Initialize debug helpers */
 
-    spike_hook_init(L".\\segatools.ini");
+    spike_hook_init(get_config_path());
 
     dprintf("---  End  mu3_pre_startup ---\n");
 

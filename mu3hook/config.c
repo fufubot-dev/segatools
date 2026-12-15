@@ -3,8 +3,10 @@
 
 #include "board/config.h"
 
+#include "gfxhook/config.h"
+
 #include "hooklib/config.h"
-#include "hooklib/gfx.h"
+#include "hooklib/dvd.h"
 
 #include "mu3hook/config.h"
 
@@ -34,7 +36,12 @@ void mu3_hook_config_load(
     assert(filename != NULL);
 
     platform_config_load(&cfg->platform, filename);
+    cfg->platform.vfs.is_alls = true;
     aime_config_load(&cfg->aime, filename);
+    dvd_config_load(&cfg->dvd, filename);
     gfx_config_load(&cfg->gfx, filename);
+    io4_config_load(&cfg->io4, filename);
     mu3_dll_config_load(&cfg->dll, filename);
+    serial_config_load(&cfg->serial, filename);
+    unity_config_load(&cfg->unity, filename);
 }

@@ -5,5 +5,21 @@
 # Suggested names for build dirs
 build/
 
+# Local reverse-engineering/build scratch
+*.obj
+*.pdb
+*.dmp
+tmp_*/
+.wrangler/
+languagepack.xml
+USBHID/out*/
+USBHID/standalone/
+USBHID/tmp_*
+USBHID/*.log
+USBHID/*.txt
+USBHID/*.obj
+fufubot-segatools-docs/
+pages/
+
 # External dependencies
 subprojects/capnhook

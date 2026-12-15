@@ -13,13 +13,55 @@
 #include "platform/clock.h"
 #include "platform/config.h"
 #include "platform/dns.h"
+#include "platform/epay.h"
+#include "platform/ewf.h"
 #include "platform/hwmon.h"
+#include "platform/hwreset.h"
 #include "platform/misc.h"
 #include "platform/netenv.h"
 #include "platform/nusec.h"
 #include "platform/pcbid.h"
 #include "platform/platform.h"
 #include "platform/vfs.h"
+
+static unsigned int platform_config_get_int_with_fallback(
+        const wchar_t *primary_section,
+        const wchar_t *primary_key,
+        const wchar_t *fallback_section,
+        const wchar_t *fallback_key,
+        unsigned int default_value,
+        const wchar_t *filename)
+{
+    wchar_t value[32];
+
+    assert(primary_section != NULL);
+    assert(primary_key != NULL);
+    assert(fallback_section != NULL);
+    assert(fallback_key != NULL);
+    assert(filename != NULL);
+
+    GetPrivateProfileStringW(
+            primary_section,
+            primary_key,
+            L"",
+            value,
+            _countof(value),
+            filename);
+
+    if (value[0] != L'\0') {
+        return GetPrivateProfileIntW(
+                primary_section,
+                primary_key,
+                default_value,
+                filename);
+    }
+
+    return GetPrivateProfileIntW(
+            fallback_section,
+            fallback_key,
+            default_value,
+            filename);
+}
 
 void platform_config_load(struct platform_config *cfg, const wchar_t *filename)
 {
@@ -29,7 +71,10 @@ void platform_config_load(struct platform_config *cfg, const wchar_t *filename)
     amvideo_config_load(&cfg->amvideo, filename);
     clock_config_load(&cfg->clock, filename);
     dns_config_load(&cfg->dns, filename);
+    epay_config_load(&cfg->epay, filename);
+    ewf_config_load(&cfg->ewf, filename);
     hwmon_config_load(&cfg->hwmon, filename);
+    hwreset_config_load(&cfg->hwreset, filename);
     misc_config_load(&cfg->misc, filename);
     pcbid_config_load(&cfg->pcbid, filename);
     netenv_config_load(&cfg->netenv, filename);
@@ -107,6 +152,26 @@ void dns_config_load(struct dns_config *cfg, const wchar_t *filename)
             cfg->aimedb,
             _countof(cfg->aimedb),
             filename);
+
+    cfg->replaceHost = GetPrivateProfileIntW(L"dns", L"replaceHost", 0, filename);
+}
+
+void epay_config_load(struct epay_config *cfg, const wchar_t *filename)
+{
+    assert(cfg != NULL);
+    assert(filename != NULL);
+
+    cfg->enable = GetPrivateProfileIntW(L"epay", L"enable", 0, filename);
+    cfg->hook = GetPrivateProfileIntW(L"epay", L"hook", 1, filename);
+}
+
+void ewf_config_load(struct ewf_config *cfg, const wchar_t *filename)
+{
+    assert(cfg != NULL);
+    assert(filename != NULL);
+
+    cfg->enable = GetPrivateProfileIntW(L"ewf", L"enable", 0, filename);
+    cfg->full = GetPrivateProfileIntW(L"ewf", L"full", 0, filename);
 }
 
 void hwmon_config_load(struct hwmon_config *cfg, const wchar_t *filename)
@@ -117,9 +182,18 @@ void hwmon_config_load(struct hwmon_config *cfg, const wchar_t *filename)
     cfg->enable = GetPrivateProfileIntW(L"hwmon", L"enable", 1, filename);
 }
 
+void hwreset_config_load(struct hwreset_config *cfg, const wchar_t *filename)
+{
+    assert(cfg != NULL);
+    assert(filename != NULL);
+
+    cfg->enable = GetPrivateProfileIntW(L"hwreset", L"enable", 1, filename);
+}
+
 void misc_config_load(struct misc_config *cfg, const wchar_t *filename)
 {
     assert(cfg != NULL);
+    assert(filename != NULL);
 
     cfg->enable = GetPrivateProfileIntW(L"misc", L"enable", 1, filename);
 }
@@ -133,7 +207,7 @@ void netenv_config_load(struct netenv_config *cfg, const wchar_t *filename)
 
     memset(cfg, 0, sizeof(*cfg));
 
-    cfg->enable = GetPrivateProfileIntW(L"netenv", L"enable", 0, filename);
+    cfg->enable = GetPrivateProfileIntW(L"netenv", L"enable", 1, filename);
 
     cfg->addr_suffix = GetPrivateProfileIntW(
             L"netenv",
@@ -275,6 +349,9 @@ void pcbid_config_load(struct pcbid_config *cfg, const wchar_t *filename)
 
 void vfs_config_load(struct vfs_config *cfg, const wchar_t *filename)
 {
+    wchar_t name[7];
+    size_t i;
+
     assert(cfg != NULL);
     assert(filename != NULL);
 
@@ -303,5 +380,43 @@ void vfs_config_load(struct vfs_config *cfg, const wchar_t *filename)
             cfg->option,
             _countof(cfg->option),
             filename);
-}
 
+    for (i = 0; i < VFS_MAX_REDIRECTIONS; i++) {
+        wchar_t key_from[32];
+        wchar_t key_to[32];
+
+        swprintf_s(key_from, _countof(key_from), L"redirection%ufrom", (unsigned int) i);
+        swprintf_s(key_to, _countof(key_to), L"redirection%uto", (unsigned int) i);
+
+        GetPrivateProfileStringW(
+                L"vfs",
+                key_from,
+                L"",
+                cfg->redirections[i].from,
+                _countof(cfg->redirections[i].from),
+                filename);
+        GetPrivateProfileStringW(
+                L"vfs",
+                key_to,
+                L"",
+                cfg->redirections[i].to,
+                _countof(cfg->redirections[i].to),
+                filename);
+    }
+
+    wcscpy_s(name, _countof(name), L"dipsw0");
+    cfg->dipsw = 0;
+    for (i = 0 ; i < 8 ; i++) {
+        name[5] = L'1' + i;
+        if (platform_config_get_int_with_fallback(
+                    L"gpio",
+                    name,
+                    L"system",
+                    name,
+                    0,
+                    filename) != 0) {
+            cfg->dipsw |= (1 << i);
+        }
+    }
+
+}

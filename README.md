@@ -1,90 +1,106 @@
-# Segatools
+# Segatools (fufubot fork)
 
-Version: `v005`
+English | [简体中文](README.zh-CN.md)
 
-Loaders and hardware emulators for SEGA games that run on the Nu and ALLS platforms.
+Loaders, hooks, and hardware I/O emulators for SEGA Nu / ALLS platform titles.
 
-## List of supported games
+> This fork originally started with a simple goal: maintaining a practical, plug-and-play workflow for CHUNITHM controllers across mainstream hardware (**Yubideck**, **TASOLLER**, **TASOLLER Plus**, **GaoSan / 高三**), keeping real devices on hand long-term to preserve compatibility.
+>
+> After long consideration, we decided to open-source this repository here under `fufubot-dev`. There has been too much unnecessary community drama around closed-source builds, and in the AI era, insisting on keeping core hooks and I/O tools closed-source makes no sense anyway. Certain controller IO DLLs are not included here because they are modified from vendor-provided private source code that cannot be redistributed without authorization (see [Scope & Support Policy](#scope--support-policy) below). Ongoing open-source updates will be synced here regularly.
 
-* Chunithm
-  * [Chunithm (Plus)](doc/chunihook.md)
-  * [Chunithm Air (Plus)](doc/chunihook.md)
-  * [Chunithm Star (Plus)](doc/chunihook.md)
-  * [Chunithm Amazon (Plus)](doc/chunihook.md)
-  * [Chunithm Crystal (Plus)](doc/chunihook.md)
-* Initial D
-  * Initial D Zero
+> **Upstream Lineage & Acknowledgements**
+>
+> This repository is built on top of the original **Segatools** created by **Tau** (git history preserved directly from Tau's upstream commit `26cf9aa`), and incorporates / builds upon work from many community contributors across the segatools ecosystem:
+>
+> - **Original Segatools Upstream (through `26cf9aa`)**: **Tau** (original author), **icex2**, **Matt Bilker**, **Shiz**, **dogtopus**, **Bemani Witch**, **Karl**, **Will Toohey**, **Felix**, **James Liu**, **Sam Sun**, **seika1**.
+> - **Community Forks & Contributors**: **Fang Lu (`ilufang`)**, **samnyan**, **Sucareto / Sucaretto**, **Felix**, **MoeGrid**, **Bemani Witch**, **icex2**, **Treeskin**, **Spade Lushen**, **PollyBEAR**, **Raki Saionji**, **mahuyo**, **nerimoe**, **Kevin Trocolli (`Hay1tsme`)**, **kyoubate-haruka**, **Bottersnike**, **Kagamine Haku**, **zaphkito**.
+> - **Ported / Adapted Modules**: **TeamTofuShop / dniel97** (`unityhook` Doorstop integration, `chuniio` LED pipe/serial output architecture, and modern `gfxhook`/`mu3hook`/`cmhook` compatibility).
+> - **This Fork**: **huajip** (Chusan 32/64-bit integration, ImGui overlay, `chuniio-mux`/`aimeio-mux`/`aime2x`, Brokenithm Web & 120Hz OBS overlay suite, `nativepassthrough`, modular `web/chusan-config`, VFS/COM/DST hardening).
+>
+> **Note on Git History**
+>
+> Upstream git history is preserved directly through Tau's commit `26cf9aa`. Subsequent work was developed in a private repository alongside third-party vendor-authorized proprietary controller drivers, private distribution packaging, and internal tooling that cannot be redistributed publicly. To prevent leaking third-party proprietary code, private infrastructure details, or internal build artifacts through raw commit history, the open-source modules are exported here as a clean baseline commit on top of `26cf9aa`, with all upstream and community contributors credited above. Future public updates will keep normal incremental commit history in this repository.
+>
+> See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for full upstream attributions and bundled third-party library licenses (`Dear ImGui`, `cJSON`, `JSON5`, `UnityDoorstop`, `capnhook`).
 
-## End-users
+---
 
-For setup and configuration guides, refer to the dedicated documents available for each game, see
-[the links in the previous section](#list-of-supported-games).
+## Summary of Major Developments
 
-## Developers
+### 1. Chusan (32-bit & 64-bit) & In-Game ImGui Overlay
+- Full `chusanhook` (32-bit) + `chusanamhook` (64-bit) support, LED15093 / VFD / slider / IO4 emulation, and window customization.
+- Integrated D3D9 **ImGui Overlay** (`overlay/`, `chusanhook/chusan-panel.cpp`) with live inject log viewer, card/Aime overlay, screen resize controls, and runtime I/O control panel over shared memory IPC.
 
-### Building
+### 2. Multi-Backend I/O Multiplexers (`chuniio-mux` & `aimeio-mux`)
+- **`chuniio-mux`** (`chuniio/chuniio-mux.c`): Chains multiple `chuniio`-compatible DLLs simultaneously, with lock-safe slider callback fan-in, per-board LED masking, and child-DLL `GetAsyncKeyState`/`GetKeyState` shielding to prevent duplicate Test/Service/Coin triggers when stacking multiple controllers.
+- **`aimeio-mux` & `aime2x`** (`aimeio/`): Multi-reader Aime/FeliCa multiplexer and cross-process proxy (`board/aime-proxy.c`), with thread-safe `InitOnceExecuteOnce` initialization and non-busy-wait polling.
+- **LED Output (`pipe` / `serial`)** (`chuniio/ledoutput.c`, `pipeimpl.c`, `serialimpl.c`): Event-driven `\\.\pipe\chuni_led` and OpeNITHM-compatible serial LED output with `SRWLOCK` synchronization.
+- **Native Passthrough** (`chuniio/nativepassthrough.c`): Direct passthrough layer for native hardware interfaces.
 
-The root `Makefile` contains various targets that allow you to build the project easily.
+### 3. Built-in Brokenithm Web & Livestream Overlay Suite
+- Embedded HTTP + WebSocket/SSE server in `chuniio/brokenithm.c`:
+  - **`/brokenithm`**: Web touch controller with Screen Wake Lock, Fullscreen toggle, and customizable JSON5 layouts.
+  - **`/billboard`**: Real-time cabinet LED, Air sensor, 32-zone slider, and reader LED visualizer with `Flip X` / `Flip Y` options.
+  - **`/obs`**: **120Hz SSE** OBS Browser Source overlay suite (`judgement`, `input`, `cab`, `hud`) driven by `EventSource` + `requestAnimationFrame`.
+  - **`/remote`**: Remote runtime control panel for overlay/I/O plugins with drag-safe slider controls.
+  - *Security note*: The Brokenithm HTTP server is designed for local / trusted LAN use. Do not expose its port to the public internet.
 
-#### Local build
+### 4. Modular Web Configurator (`web/chusan-config/`)
+- Split the `config.html` configurator into maintainable HTML/CSS/JS source modules (`web/chusan-config/`), bundled into a standalone single-file `config.html` during packaging via `scripts/build-config-html.py` (`make config-html`).
+- Supports full-window drag-and-drop for `segatools.ini` (both local `file://` and hosted web), multi-language UI, and one-click OBS Browser Source URL copy helpers.
 
-For a local build, you need to install Meson and a recent build of MinGW-w64. Then you can start the
-build process:
+### 5. Platform, VFS, COM Passthrough, and Unity Doorstop Improvements
+- **VFS & E: Drive Protection** (`platform/vfs.c`): Prevents `E:`/`Y:` virtual AMFS/AppData redirection from mis-redirecting real game/Unity asset directories when the game itself resides on drive `E:`, and adds configurable `redirection0..7` prefix rules.
+- **COM Port Hook & Passthrough** (`hooklib/custom_serial_hook.c`, `hooklib/path.c`): Supports both `CreateFileA` and `CreateFileW`, case-insensitive `COMx` matching, and `SRWLOCK`-protected handle tracking.
+- **Timezone / DST Fix** (`platform/clock.c`): Adds `SetDynamicTimeZoneInformation` hook handling.
+- **Unity Doorstop (`unityhook/`) & Modern Game Hooks**: Ported and hardened `unityhook` (hooking both main `.exe` and `UnityPlayer.dll`), wired into `mai2hook`, `mu3hook`, and `cmhook`, alongside `gfxhook` and full `aimeio` exports.
 
-```shell
-make build
+---
+
+## Supported Game Hooks
+
+* Chunithm (`chunihook`, `chusanhook`, `chusanamhook`)
+* Maimai DX (`mai2hook`)
+* Ongeki (`mu3hook`)
+* Card Maker (`cmhook`)
+* Initial D Arcade Stage Zero (`idzhook`)
+* Project DIVA Arcade (`divahook`)
+
+---
+
+## Building
+
+Recommended reproducible build using the Debian MinGW-w64 POSIX container:
+
+```bash
+make build-docker-posix
 ```
 
-Build output will be located in `build/build32` and `build/build64` folders.
+To rebuild the standalone `config.html` from `web/chusan-config/`:
 
-#### Cleanup local build
-
-```shell
-make clean
+```bash
+make config-html
 ```
 
-#### Create distribution package (zip file)
+See [doc/development.md](doc/development.md) for native Meson/MinGW build setup.
 
-```shell
-make dist
-```
+---
 
-The output will be located in `build/zip`.
+## Contributions & Cross-Fork Reuse
 
-#### Build and create distribution package using docker
+- **Contributions are welcome**: Pull Requests and code-level issues (bug reports with logs/repros, fixes, compatibility improvements) are welcome.
+- **Reuse in other forks is permitted**: You are welcome to copy, port, or adapt code and logic from this repository into other `segatools` forks, **provided that original authorship and attribution are preserved and not erased**.
+- **Hardware / controller vendors are welcome**: If you are a controller manufacturer and would like your hardware protocol integrated for plug-and-play support, feel free to open a GitHub Issue or reach out to us directly.
+- **Intentional cross-fork compatibility**: To keep compatibility with other `segatools` forks and ecosystem tools as smooth as possible, this fork intentionally adopts and maintains shared upstream interfaces and designs (such as standard `chuniio`/`aimeio` exports, `\\.\pipe\chuni_led` / serial LED output, and `unityhook` Doorstop support).
 
-You can also build using docker which avoids having to setup a full development environment if you
-are just interested in building binaries of the latest changes. Naturally, this requires you to
-have the docker daemon installed.
+## Disclaimer
 
-```shell
-make build-docker
-```
+- This is an independent, non-commercial community project. It is **not affiliated with, endorsed by, sponsored by, or associated with SEGA CORPORATION**, any game publisher, or any hardware controller manufacturer.
+- All trademarks, game titles, and product names (including SEGA, CHUNITHM, maimai, ONGEKI, Initial D, Project DIVA, Aime, etc.) are the property of their respective owners and are referenced solely for compatibility and identification purposes.
+- This repository contains **no copyrighted game binaries, firmware, encryption keys, or proprietary assets**. All code is provided **"AS IS"** without warranty of any kind, for interoperability, research, and preservation purposes only.
 
-Once completed successfully, the build output is located in the `build/docker/zip` sub-folder.
+## Scope & Support Policy
 
-#### Building with Docker Desktop on Windows
-
-* [Install WSL2](https://docs.microsoft.com/en-us/windows/wsl/install-win10)
-* [Install Docker Desktop](https://docs.docker.com/docker-for-windows/install/)
-* Run Docker Desktop to start the Docker Engine
-* Open a command prompt (`cmd.exe`) and `cd` to your `segatools` folder
-* Run `docker-build.bat`
-* Once completed successfully, build output is located in the `build/docker/zip` sub-folder.
-
-#### Building with Docker on Windows using WSL2
-
-* [Install WSL2](https://docs.microsoft.com/en-us/windows/wsl/install-win10)
-* Regarding Linux distribution, we recommend using Ubuntu 20.04
-* Run the "Ubuntu 20.04 LTS" App which opens a Linux shell
-* Install `make` and `docker` by running
-  * `sudo apt-get update`
-  * `sudo apt-get install make docker.io`
-* Add the current user to the docker group that you don't have to run docker commands with root:
-`sudo usermod -a -G docker $USER`
-* Run the docker daemon in the background: `sudo dockerd > /dev/null 2>&1 &`
-* Navigate to your segatools folder. If it is located on the `C:` drive, WSL automatically provides
-a mountpoint for that under `/mnt/c`, e.g. `cd /mnt/c/segatools` (if the folder `segatools` is
-located under `C:\segatools` on Windows).
-* Build segatools: `make build-docker`
-* Once completed successfully, build output is located in the `build/docker/zip` sub-folder.
+- **Why certain controller IO DLLs are excluded (and vendor neutrality)**: Those IO modules are modified from vendor-provided private source code, so the code itself cannot be open-sourced without authorization. However, the underlying communication protocols can be documented/open-sourced—if you genuinely need protocol references, feel free to reach out, and we may also consider publishing a separate clean-room implementation in the future. Staying neutral across all hardware vendors is a core principle here; supporting multiple vendors' controllers within the same unified driver/multiplexer architecture is itself a reflection of that neutrality.
+- This repository contains **open-source code only** (excluding the vendor-derived IO drivers and private distribution overlays/presets).
+- Issues and Pull Requests should be **code-level** (bug reports with logs/repros, patches, build fixes). End-user game setup or private server configuration support is not provided here.

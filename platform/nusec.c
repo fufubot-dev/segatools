@@ -29,6 +29,8 @@ enum {
     NUSEC_IOCTL_PUT_NEARFULL            = 0x22E210,
     NUSEC_IOCTL_PUT_PLAY_LIMIT          = 0x22E208,
     NUSEC_IOCTL_PUT_TRACE_LOG_DATA      = 0x22E190,
+    NUSEC_IOCTL_AM_AUTH_START           = 0x22E2C0,
+    NUSEC_IOCTL_AM_AUTH_PACKET          = 0x22E2C8,
 };
 
 struct nusec_log_record {

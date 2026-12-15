@@ -24,6 +24,9 @@ const struct dll_bind_sym mu3_dll_syms[] = {
     }, {
         .sym = "mu3_io_get_lever",
         .off = offsetof(struct mu3_dll, get_lever),
+    }, {
+        .sym = "mu3_io_set_gpio",
+        .off = offsetof(struct mu3_dll, set_gpio),
     }
 };
 
@@ -51,7 +54,7 @@ HRESULT mu3_dll_init(const struct mu3_dll_config *cfg, HINSTANCE self)
 
         if (owned == NULL) {
             hr = HRESULT_FROM_WIN32(GetLastError());
-            dprintf("Ongeki IO: Failed to load IO DLL: %x: %S\n",
+            dprintf("Ongeki IO: Failed to load IO DLL: %lx: %S\n",
                     hr,
                     cfg->path);
 

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>segatools.ini Configurator</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="container">
+    <section id="welcome-screen" class="welcome panel" aria-labelledby="welcome-title">
+        <div class="topbar">
+            <div>
+                <h1 id="welcome-title"></h1>
+            </div>
+            <div class="toolbar-cluster">
+                <div class="switch-group" id="welcome-theme-switch" data-theme-switch aria-label="Theme switch"></div>
+                <div class="switch-group" id="welcome-lang-switch" data-lang-switch aria-label="Language switch"></div>
+            </div>
+        </div>
+
+        <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-describedby="drop-help">
+            <strong id="drop-title"></strong>
+            <input type="file" id="file-input" class="sr-only" accept=".ini,text/plain">
+        </div>
+
+        <div class="welcome-actions">
+            <button type="button" class="primary" id="guided-setup-btn"></button>
+            <button type="button" class="secondary" id="create-new-btn"></button>
+            <button type="button" id="open-raw-editor-btn"></button>
+        </div>
+
+        <section id="guided-setup-panel" class="wizard" hidden>
+            <div>
+                <h3 id="wizard-title"></h3>
+                <p class="muted" id="wizard-desc"></p>
+            </div>
+            <div class="wizard-grid">
+                <div class="wizard-field">
+                    <label for="wizard-input-mode" id="wizard-input-mode-label"></label>
+                    <select id="wizard-input-mode"></select>
+                </div>
+                <div class="wizard-field">
+                    <label for="wizard-air-mode" id="wizard-air-mode-label"></label>
+                    <select id="wizard-air-mode"></select>
+                </div>
+                <div class="wizard-field">
+                    <label for="wizard-controller" id="wizard-controller-label"></label>
+                    <select id="wizard-controller"></select>
+                </div>
+                <div class="wizard-field">
+                    <label for="wizard-aime-mode" id="wizard-aime-mode-label"></label>
+                    <select id="wizard-aime-mode"></select>
+                </div>
+                <div class="wizard-field">
+                    <label for="wizard-refresh-rate" id="wizard-refresh-rate-label"></label>
+                    <select id="wizard-refresh-rate"></select>
+                </div>
+                <div class="wizard-field">
+                    <label for="wizard-window-mode" id="wizard-window-mode-label"></label>
+                    <select id="wizard-window-mode"></select>
+                </div>
+                <div class="wizard-field">
+                    <label for="wizard-overlay" id="wizard-overlay-label"></label>
+                    <select id="wizard-overlay"></select>
+                </div>
+                <div class="wizard-field">
+                    <label for="wizard-server-preset" id="wizard-server-preset-label"></label>
+                    <select id="wizard-server-preset"></select>
+                </div>
+                <div class="wizard-field" id="wizard-server-input-field">
+                    <label for="wizard-server" id="wizard-server-label"></label>
+                    <input id="wizard-server" type="text" spellcheck="false">
+                </div>
+                <div class="wizard-field">
+                    <label for="wizard-keychip-id" id="wizard-keychip-id-label"></label>
+                    <input id="wizard-keychip-id" type="text" spellcheck="false">
+                    <a id="wizard-keychip-link" class="wizard-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+                </div>
+            </div>
+            <div id="wizard-status" class="wizard-status"></div>
+            <div id="wizard-hint" class="muted"></div>
+            <div class="welcome-actions">
+                <button type="button" id="wizard-cancel-btn"></button>
+                <button type="button" class="primary" id="wizard-apply-btn"></button>
+            </div>
+        </section>
+    </section>
+
+    <main id="main-editor" class="editor panel" hidden>
+        <div class="toolbar">
+            <div>
+                <h2 id="editor-title"></h2>
+            </div>
+            <div class="toolbar-right">
+                <div class="toolbar-cluster">
+                    <div class="switch-group" id="editor-theme-switch" data-theme-switch aria-label="Theme switch"></div>
+                    <div class="switch-group" id="editor-lang-switch" data-lang-switch aria-label="Language switch"></div>
+                </div>
+            </div>
+        </div>
+
+        <section class="summary" aria-label="Summary">
+            <span id="meta-file-label"></span> <strong id="meta-file-value"></strong>
+            <span>·</span>
+            <span id="meta-modified-label"></span> <strong id="meta-modified-value">0</strong>
+            <span>·</span>
+            <span id="meta-missing-label"></span> <strong id="meta-missing-value">0</strong>
+            <span>·</span>
+            <button type="button" id="changes-toggle-btn"></button>
+        </section>
+
+        <section id="changes-panel" class="summary" hidden>
+            <strong id="changes-title"></strong>
+            <div id="changes-list" class="changes-list"></div>
+        </section>
+
+        <div id="fields-container" class="sections"></div>
+
+        <footer class="actions">
+            <div class="actions-left">
+                <button type="button" id="reload-btn"></button>
+                <div class="switch-group" aria-label="Mode switch">
+                    <button type="button" id="mode-simple-btn"></button>
+                    <button type="button" id="mode-advanced-btn"></button>
+                </div>
+            </div>
+            <div class="actions-right">
+                <button type="button" id="open-output-editor-btn"></button>
+                <button type="button" class="primary" id="export-btn"></button>
+            </div>
+        </footer>
+    </main>
+
+    <main id="raw-editor-screen" class="raw-editor panel" hidden>
+        <div class="raw-toolbar">
+            <div>
+                <h2 id="raw-editor-title"></h2>
+            </div>
+            <div class="toolbar-cluster">
+                <div class="switch-group" id="raw-theme-switch" data-theme-switch aria-label="Theme switch"></div>
+                <div class="switch-group" id="raw-lang-switch" data-lang-switch aria-label="Language switch"></div>
+            </div>
+        </div>
+
+        <div class="raw-actions">
+            <button type="button" id="raw-back-btn"></button>
+            <button type="button" id="raw-open-file-btn"></button>
+            <select id="raw-format-select"></select>
+            <button type="button" class="primary" id="raw-download-btn"></button>
+            <input type="file" id="raw-file-input" class="sr-only" accept=".ini,.json,text/plain,application/json">
+        </div>
+
+        <div class="summary">
+            <span id="raw-file-label"></span> <strong id="raw-file-value"></strong>
+        </div>
+
+        <div class="raw-surface">
+            <pre id="raw-highlight" class="raw-highlight" aria-hidden="true"></pre>
+            <textarea id="raw-textarea" class="raw-textarea" spellcheck="false"></textarea>
+        </div>
+    </main>
+</div>
+
+<script src="./js/i18n-core.js"></script>
+<script src="./js/i18n-ui.js"></script>
+<script src="./js/i18n-schema.js"></script>
+<script src="./js/schema.js"></script>
+<script src="./js/state-and-ini.js"></script>
+<script src="./js/controls.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>

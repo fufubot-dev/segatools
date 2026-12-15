@@ -26,6 +26,16 @@ static HRESULT felica_cmd_nda_a4(
         struct const_iobuf *req,
         struct iobuf *res);
 
+static HRESULT felica_cmd_nda_06(
+        struct felica *f,
+        struct const_iobuf *req,
+        struct iobuf *res);
+
+static HRESULT felica_cmd_nda_08(
+        struct felica *f,
+        struct const_iobuf *req,
+        struct iobuf *res);
+
 uint64_t felica_get_generic_PMm(void)
 {
     /* A FeliCa PMm contains low-level protocol timing information for
@@ -33,7 +43,8 @@ uint64_t felica_get_generic_PMm(void)
        particularly important for our purposes, so we'll just return a hard-
        coded PMm. This was taken from a SuiCa train pass I bought in Japan. */
 
-    return 0x053143454682B7FFULL;
+    return 0x00f1000000014300ULL;
+    //return 0x01168B868FBECBFFULL;
 }
 
 HRESULT felica_transact(
@@ -88,6 +99,12 @@ HRESULT felica_transact(
 
     case FELICA_CMD_NDA_A4:
         return felica_cmd_nda_a4(f, req, res);
+
+    case FELICA_CMD_NDA_06:
+        return felica_cmd_nda_06(f, req, res);
+
+    case FELICA_CMD_NDA_08:
+        return felica_cmd_nda_08(f, req, res);
 
     default:
         dprintf("FeliCa: Unimplemented command %02x, payload:\n", code);
@@ -189,4 +206,40 @@ static HRESULT felica_cmd_nda_a4(
        Returning what the driver seems to want. */
 
     return iobuf_write_8(res, 0);
+}
+
+static HRESULT felica_cmd_nda_06(
+        struct felica *f,
+        struct const_iobuf *req,
+        struct iobuf *res)
+{
+    /* The specification for this command is probably only available under NDA.
+       Returning what the driver seems to want. */
+
+    HRESULT hr;
+
+    hr = iobuf_write(res, "\x00\x00\x01", 3);
+    if (FAILED(hr)) {
+        return hr;
+    }
+    hr = iobuf_write_be64(res, f->IDm);
+    if (FAILED(hr)) {
+        return hr;
+    }
+    hr = iobuf_write_be64(res, f->PMm);
+    if (FAILED(hr)) {
+        return hr;
+    }
+    return S_OK;
+}
+
+static HRESULT felica_cmd_nda_08(
+        struct felica *f,
+        struct const_iobuf *req,
+        struct iobuf *res)
+{
+    /* The specification for this command is probably only available under NDA.
+       Returning what the driver seems to want. */
+
+    return iobuf_write(res, "\x00\x00", 2);
 }

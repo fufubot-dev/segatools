@@ -11,6 +11,7 @@
 #include "idzio/xi.h"
 
 #include "util/dprintf.h"
+#include "util/env.h"
 #include "util/str.h"
 
 static struct idz_io_config idz_io_cfg;
@@ -34,12 +35,12 @@ HRESULT idz_io_jvs_init(void)
 
     if (inst == NULL) {
         hr = HRESULT_FROM_WIN32(GetLastError());
-        dprintf("GetModuleHandleW failed: %x\n", hr);
+        dprintf("GetModuleHandleW failed: %lx\n", hr);
 
         return hr;
     }
 
-    idz_io_config_load(&idz_io_cfg, L".\\segatools.ini");
+    idz_io_config_load(&idz_io_cfg, get_config_path());
 
     if (wstr_ieq(idz_io_cfg.mode, L"dinput")) {
         hr = idz_di_init(&idz_io_cfg.di, inst, &idz_io_backend);
