@@ -99,6 +99,12 @@ See [doc/development.md](doc/development.md) for native Meson/MinGW build setup.
 - All trademarks, game titles, and product names (including SEGA, CHUNITHM, maimai, ONGEKI, Initial D, Project DIVA, Aime, etc.) are the property of their respective owners and are referenced solely for compatibility and identification purposes.
 - This repository contains **no copyrighted game binaries, firmware, encryption keys, or proprietary assets**. All code is provided **"AS IS"** without warranty of any kind, for interoperability, research, and preservation purposes only.
 
+## Companion Apps
+
+- **Brokenithm-iOS** (App Store): [Download on the App Store](https://apps.apple.com/us/app/brokenithm-ios/id6759626539) — iOS USB touch controller for CHUNITHM (connects directly to `brokenithm.dll` over USB when built with `libimobiledevice`).
+- **AM Card Toolbox** (App Store): [Download on the App Store](https://apps.apple.com/us/app/am-card-toolbox/id6757983549) — iOS NFC card reader utility with zero-config LAN card scan (`UDP 40121`) and reader LED color sync.
+- **Brokenithm-Android** (Third-party upstream): [tindy2013/Brokenithm-Android](https://github.com/tindy2013/Brokenithm-Android) — Android touch controller over LAN UDP (`UDP 52468`, works directly with `brokenithm.dll` without running a separate server).
+
 ## LAN Zero-Config & Security Model
 
 - **Intentional zero-config LAN design**: `aimeio` listens on UDP port `40121` for companion card-reader packets and broadcasts reader LED colors to local subnet broadcast addresses, and `brokenithm` binds its optional HTTP/UDP services to LAN interfaces by default. This is intentional so companion phone apps (touch controllers, virtual card readers, LED sync) work out-of-the-box on a home LAN with zero IP setup or manual pairing.

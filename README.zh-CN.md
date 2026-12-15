@@ -99,6 +99,12 @@ make config-html
 - 文中提及的所有商标、游戏名称与产品名称（包括但不限于 SEGA、CHUNITHM、maimai、ONGEKI、Initial D、Project DIVA、Aime 等）均归其各自权利人所有，仅用于兼容性说明与识别。
 - 本仓库**不包含任何受版权保护的游戏文件、固件、密钥或专有资产**。所有代码按 **“现状（AS IS）”** 提供，不附带任何明示或暗示的担保，仅供互操作性研究与硬件兼容维护使用。
 
+## 配套客户端
+
+- **Brokenithm-iOS**（App Store）：[App Store 下载](https://apps.apple.com/us/app/brokenithm-ios/id6759626539) — iOS 端 USB 触控手台（配合带 `libimobiledevice` 支持的 `brokenithm.dll` 可通过 USB 直连，无需另开中转服务）。
+- **AM Card Toolbox**（App Store）：[App Store 下载](https://apps.apple.com/us/app/am-card-toolbox/id6757983549) — iOS 端 NFC 读卡工具，支持局域网零配置刷卡（`UDP 40121`）与读卡器 LED 灯光同步。
+- **Brokenithm-Android**（第三方上游）：[tindy2013/Brokenithm-Android](https://github.com/tindy2013/Brokenithm-Android) — Android 端局域网 UDP 触控手台（`UDP 52468`，可直接连接 `brokenithm.dll`，无需额外启动服务端）。
+
 ## 局域网零配置广播与安全说明
 
 - **刻意设计的局域网零配置联动**：`aimeio` 默认监听 UDP `40121` 端口接收手机/配套 App 的刷卡数据包，并向本机各网卡子网广播读卡器灯光颜色；`brokenithm` 开启 Web/UDP 服务时默认监听局域网接口。这是为了在家庭局域网下实现手机手台、虚拟刷卡器与灯光同步的**“零配置、免填 IP、免配对”**开箱即用体验。
