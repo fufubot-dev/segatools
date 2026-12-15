@@ -1,0 +1,42 @@
+name: Feature Request / 功能建议
+description: Propose a new feature, compatibility improvement, or architecture enhancement / 提出新功能建议、兼容性改进或架构优化方案
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area (涉及模块)
+      options:
+        - Game Hooks (chusanhook / mai2hook / mu3hook / cmhook / etc.)
+        - I/O Multiplexers (chuniio-mux / aimeio-mux / nativepassthrough)
+        - Brokenithm Web / OBS / Remote
+        - ImGui Overlay
+        - Web Configurator (web/chusan-config)
+        - Platform / VFS / COM / Unity Doorstop
+        - Build / Packaging / CI
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Motivation (背景与痛点)
+      description: What problem does this solve, or what workflow does it improve? / 这个建议想解决什么问题，或改进什么使用/开发场景？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution (建议方案)
+      description: Describe the expected behavior, config options, or API design. / 描述预期的功能行为、配置项或接口设计。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / Additional Context (备选方案或补充说明)
+      description: Optional. Any alternative designs, references, or cross-fork compatibility considerations. / 可选，如有备选方案、参考资料或跨 Fork 兼容性考虑请补充。

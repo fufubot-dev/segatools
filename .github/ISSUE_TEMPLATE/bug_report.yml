@@ -1,0 +1,80 @@
+name: Bug Report / 问题反馈
+description: Report a reproducible code-level bug in hooks, I/O DLLs, overlay, or web configurator / 报告可复现的 Hook、IO DLL、悬浮层或网页配置器代码问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please note: This repository handles **code-level issues only** (not end-user game setup or private server configuration).
+        请先确认：本仓库仅受理**代码级问题**，不提供游戏环境部署或私服配置支持。
+        **Privacy reminder / 隐私提醒**：Before attaching logs, please redact any personal Aime card IDs, FeliCa IDm, Access Codes, or private server URLs. / 粘贴日志前请先打码个人卡号、IDm、Access Code 或私服地址。
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Game Hook / Module (游戏 Hook / 模块)
+      options:
+        - chusanhook / chusanamhook (CHUNITHM)
+        - chunihook (CHUNITHM)
+        - chuniio / chuniio-mux / nativepassthrough
+        - brokenithm (Web / UDP / iOS / OBS)
+        - aimeio / aimeio-mux / aime2x
+        - overlay (ImGui)
+        - web/chusan-config (config.html)
+        - mai2hook / mu3hook / cmhook / idzhook / divahook
+        - unityhook / gfxhook / platform / hooklib
+        - Build / CI / Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Release Version or Commit SHA (版本号或 Commit)
+      placeholder: e.g. nightly (4baf3b1) or custom build commit SHA
+    validations:
+      required: true
+
+  - type: input
+    id: hardware
+    attributes:
+      label: Controller / Card Reader Hardware (手台 / 读卡器型号)
+      description: Optional. Mention your controller/reader model and connection mode if relevant. / 可选，如与硬件相关请填写手台或读卡器型号与连接方式。
+      placeholder: e.g. Yubideck / TASOLLER Plus / Keyboard / Brokenithm-iOS / AM Card Toolbox
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened & Expected behavior (问题描述与预期行为)
+      description: Clearly describe the bug and what you expected to happen. / 简明描述问题现象及预期行为。
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce (复现步骤)
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs / Config Snippet (相关日志或配置片段)
+      description: Paste redacted inject/dprintf logs or minimal relevant `segatools.ini` section. / 请粘贴已打码个人卡号与私服地址的日志或最小相关配置片段。
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist (提交前确认)
+      options:
+        - label: I have redacted any personal card IDs / Access Codes / private server URLs from the logs. / 我已对日志中的个人卡号、Access Code 与私服地址打码。
+          required: true
+        - label: This is a code-level bug report, not an end-user game setup or private server question. / 这是一个代码级问题反馈，而非游戏安装部署或私服配置求助。
+          required: true

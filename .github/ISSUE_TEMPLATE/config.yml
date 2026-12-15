@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Scope & Support Policy / 支持范围说明
+    url: https://github.com/fufubot-dev/segatools#scope--support-policy
+    about: Code-level issues and controller vendor protocol integration only. End-user game setup or private server configuration is not supported here. / 仅受理代码级 Issue 与手台厂商协议对接，不提供终端游戏环境部署或私服配置支持。

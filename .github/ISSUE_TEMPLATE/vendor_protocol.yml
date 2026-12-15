@@ -1,0 +1,62 @@
+name: Hardware / Controller Vendor Protocol Integration (手台/硬件厂商协议对接)
+description: For controller or card-reader manufacturers looking to integrate their open protocol into segatools / chuniio-mux / 面向手台或读卡器硬件厂商的通讯协议对接通道
+title: "[Vendor]: "
+labels: ["hardware", "vendor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We welcome controller and card-reader hardware vendors to integrate their communication protocols for plug-and-play support (for example via `chuniio-mux` / standard `chuniio` / `aimeio` interfaces).
+        欢迎各家手台与读卡器硬件厂商提交公开通讯协议，共同完善 `chuniio-mux` 与标准 `chuniio` / `aimeio` 接口的即插即用兼容支持。
+
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor / Brand Name (厂商 / 品牌名称)
+      placeholder: e.g. Example Controller Studio
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device Model(s) & Target Game(s) (设备型号与目标游戏)
+      placeholder: e.g. Model X (CHUNITHM slider + AIR + LED / Aime reader)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Communication Interface (通讯方式)
+      multiple: true
+      options:
+        - USB HID
+        - WinUSB / libusb (Bulk / Interrupt)
+        - Virtual COM / Serial (CDC-ACM / UART)
+        - Network (UDP / TCP / WebSocket)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: protocol
+    attributes:
+      label: Protocol Specification / Documentation / VID:PID (协议文档、报文说明或 VID/PID)
+      description: Share links or details for packet formats (input, LED, config/options), USB VID/PID, or reference implementation. / 请提供输入/灯光/选项报文协议说明、USB VID/PID 或参考资料链接。
+    validations:
+      required: true
+
+  - type: input
+    id: contact
+    attributes:
+      label: Contact Information (联系方式，可选)
+      description: Optional email, GitHub handle, or preferred contact method if protocol details need private coordination first. / 可选，如需私下沟通协议细节可留下邮箱、GitHub ID 或其他联系方式。
+
+  - type: checkboxes
+    id: redistribution
+    attributes:
+      label: Open-Source Integration Confirmation (开源集成确认)
+      options:
+        - label: We confirm the submitted protocol documentation may be used to implement open-source driver support in this repository. / 确认所提供的通讯协议资料可用于在本仓库中编写开源驱动支持。
+          required: true
