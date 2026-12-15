@@ -88,7 +88,7 @@ make config-html
 
 ## 贡献与跨 Fork 复用
 
-- **欢迎贡献代码**：欢迎向本仓库提交 Pull Request 与代码级 Issue（附带日志或复现步骤的 Bug 报告、修复补丁、兼容性改进）。
+- **欢迎贡献代码**：欢迎向本仓库提交 Pull Request 与代码级 Issue（附带日志或复现步骤的 Bug 报告、修复补丁、兼容性改进）。贡献范围与规范请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)。
 - **允许其他 Fork 复用**：欢迎将本仓库的代码与逻辑复制、移植或适配到其他 `segatools` fork 中，**只要保留原有署名与出处、不抹除作者信息即可**。
 - **欢迎手台厂商对接协议**：如果你是手台/控制器厂商，希望将自家手台的通讯协议集成进来以获得即插即用支持，欢迎直接在本仓库提交 Issue 或联系我们。
 - **刻意保持跨 Fork 兼容**：为了尽可能保证与其他 `segatools` fork 及周边生态工具的兼容性，本分支在开发时有意沿用并补充了多项上游共享设计（如标准 `chuniio` / `aimeio` 导出接口、`\\.\pipe\chuni_led` 管道与串口 LED 输出、`unityhook` Doorstop 支持等）。
@@ -99,11 +99,12 @@ make config-html
 - 文中提及的所有商标、游戏名称与产品名称（包括但不限于 SEGA、CHUNITHM、maimai、ONGEKI、Initial D、Project DIVA、Aime 等）均归其各自权利人所有，仅用于兼容性说明与识别。
 - 本仓库**不包含任何受版权保护的游戏文件、固件、密钥或专有资产**。所有代码按 **“现状（AS IS）”** 提供，不附带任何明示或暗示的担保，仅供互操作性研究与硬件兼容维护使用。
 
-## 配套客户端
+## 配套客户端与生态
 
 - **Brokenithm-iOS**（App Store）：[App Store 下载](https://apps.apple.com/us/app/brokenithm-ios/id6759626539) — iOS 端 USB 触控手台（配合带 `libimobiledevice` 支持的 `brokenithm.dll` 可通过 USB 直连，无需另开中转服务）。
 - **AM Card Toolbox**（App Store）：[App Store 下载](https://apps.apple.com/us/app/am-card-toolbox/id6757983549) — iOS 端 NFC 读卡工具，支持局域网零配置刷卡（`UDP 40121`）与读卡器 LED 灯光同步。
 - **Brokenithm-Android**（第三方上游）：[tindy2013/Brokenithm-Android](https://github.com/tindy2013/Brokenithm-Android) — Android 端局域网 UDP 触控手台（`UDP 52468`，可直接连接 `brokenithm.dll`，无需额外启动服务端）。
+- **Hinata（`aimeio_hinata`）**（官方仓库）：[Project-HINATA/hinata-rs](https://github.com/Project-HINATA/hinata-rs) — Hinata 读卡器官方仓库，用户可直接从上游获取最新版 `aimeio_hinata`。
 
 ## 局域网零配置广播与安全说明
 

@@ -88,7 +88,7 @@ See [doc/development.md](doc/development.md) for native Meson/MinGW build setup.
 
 ## Contributions & Cross-Fork Reuse
 
-- **Contributions are welcome**: Pull Requests and code-level issues (bug reports with logs/repros, fixes, compatibility improvements) are welcome.
+- **Contributions are welcome**: Pull Requests and code-level issues (bug reports with logs/repros, fixes, compatibility improvements) are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) for accepted scope and guidelines.
 - **Reuse in other forks is permitted**: You are welcome to copy, port, or adapt code and logic from this repository into other `segatools` forks, **provided that original authorship and attribution are preserved and not erased**.
 - **Hardware / controller vendors are welcome**: If you are a controller manufacturer and would like your hardware protocol integrated for plug-and-play support, feel free to open a GitHub Issue or reach out to us directly.
 - **Intentional cross-fork compatibility**: To keep compatibility with other `segatools` forks and ecosystem tools as smooth as possible, this fork intentionally adopts and maintains shared upstream interfaces and designs (such as standard `chuniio`/`aimeio` exports, `\\.\pipe\chuni_led` / serial LED output, and `unityhook` Doorstop support).
@@ -99,11 +99,12 @@ See [doc/development.md](doc/development.md) for native Meson/MinGW build setup.
 - All trademarks, game titles, and product names (including SEGA, CHUNITHM, maimai, ONGEKI, Initial D, Project DIVA, Aime, etc.) are the property of their respective owners and are referenced solely for compatibility and identification purposes.
 - This repository contains **no copyrighted game binaries, firmware, encryption keys, or proprietary assets**. All code is provided **"AS IS"** without warranty of any kind, for interoperability, research, and preservation purposes only.
 
-## Companion Apps
+## Companion Apps & Ecosystem
 
 - **Brokenithm-iOS** (App Store): [Download on the App Store](https://apps.apple.com/us/app/brokenithm-ios/id6759626539) — iOS USB touch controller for CHUNITHM (connects directly to `brokenithm.dll` over USB when built with `libimobiledevice`).
 - **AM Card Toolbox** (App Store): [Download on the App Store](https://apps.apple.com/us/app/am-card-toolbox/id6757983549) — iOS NFC card reader utility with zero-config LAN card scan (`UDP 40121`) and reader LED color sync.
 - **Brokenithm-Android** (Third-party upstream): [tindy2013/Brokenithm-Android](https://github.com/tindy2013/Brokenithm-Android) — Android touch controller over LAN UDP (`UDP 52468`, works directly with `brokenithm.dll` without running a separate server).
+- **Hinata (`aimeio_hinata`)** (Official repository): [Project-HINATA/hinata-rs](https://github.com/Project-HINATA/hinata-rs) — Official repository for Hinata card reader support; users can obtain the latest `aimeio_hinata` builds directly from upstream.
 
 ## LAN Zero-Config & Security Model
 
