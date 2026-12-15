@@ -68,6 +68,27 @@ Loaders, hooks, and hardware I/O emulators for SEGA Nu / ALLS platform titles.
 
 ---
 
+## Release Editions & Supported Controllers
+
+### 1. GitHub Releases (100% Open-Source CI Builds)
+- Automatically built from this repository via GitHub Actions.
+- Includes all open-source core hooks, `chuniio-mux`, `aimeio-mux`, `aime2x`, `nativepassthrough` (native arcade / official hardware passthrough), `brokenithm` (Web / Android UDP / OBS / Remote), built-in keyboard `chuniio`, D3D9 ImGui Overlay, and the modular `config.html` configurator.
+- Supports loading any standard third-party `chuniio` / `aimeio` DLL through the multiplexers (`chuniio-mux` / `aimeio-mux`), and gracefully skips missing optional/proprietary DLLs without crashing or blocking startup.
+
+### 2. Full Distribution Bundle (Standard Release Channel)
+- Built on top of the exact same open-source codebase, plus the vendor-derived proprietary controller IO driver (which cannot be open-sourced due to vendor-provided private base code).
+- Provides out-of-the-box plug-and-play support for mainstream CHUNITHM controllers:
+  - **TASOLLER** / **TASOLLER PLUS**
+  - **Yubideck V2** / **Yubideck V3**
+  - **GaoSan (YuanCon Laverita V2)** / **YuanCon Laverita V3**
+  - **Shikari**
+
+### 3. Integrated Open-Source Components & External Ecosystem
+- **Bundled / Integrated Libraries**: `capnhook`, `Dear ImGui`, `cJSON`, `JSON5`, `UnityDoorstop` (see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)).
+- **Companion Apps & External Repositories**: `Brokenithm-iOS`, `AM Card Toolbox`, `Brokenithm-Android`, and `Project-HINATA/hinata-rs` (`aimeio_hinata`) — see [Companion Apps & Ecosystem](#companion-apps--ecosystem) below.
+
+---
+
 ## Building
 
 Recommended reproducible build using the Debian MinGW-w64 POSIX container:

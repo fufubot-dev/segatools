@@ -68,6 +68,27 @@
 
 ---
 
+## 发行版区别与支持的手台
+
+### 1. GitHub Releases（本仓库 CI 自动构建，100% 纯开源）
+- 由本仓库 GitHub Actions 自动构建发布。
+- 包含全部开源核心 Hook、`chuniio-mux`、`aimeio-mux`、`aime2x`、`nativepassthrough`（原生机台 / 官拆硬件透传）、`brokenithm`（网页端 / Android UDP / OBS / 远程控制）、内置键盘 `chuniio`、D3D9 ImGui 悬浮层以及模块化 `config.html` 配置页。
+- 支持通过 `chuniio-mux` / `aimeio-mux` 直接挂载任意标准第三方 `chuniio` / `aimeio` DLL；若配置中引用了未包含的可选/闭源 DLL，多路复用器会自动优雅跳过，不会崩溃或阻断启动。
+
+### 2. 完整整合发行包（常规发布渠道）
+- 在上述完全一致的纯开源构建基础上，额外集成基于厂商私有底座与协议适配的闭源手台 IO 驱动（因涉及厂商私有底座代码，无法直接开源）。
+- 开箱即插即用支持以下主流 CHUNITHM 手台：
+  - **TASOLLER** / **TASOLLER PLUS**
+  - **Yubideck V2** / **Yubideck V3**
+  - **GaoSan（YuanCon Laverita V2）** / **YuanCon Laverita V3**
+  - **Shikari**
+
+### 3. 集成的开源组件与外部生态
+- **内置 / 集成开源库**：`capnhook`、`Dear ImGui`、`cJSON`、`JSON5`、`UnityDoorstop`（详见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)）。
+- **配套客户端与外部仓库**：`Brokenithm-iOS`、`AM Card Toolbox`、`Brokenithm-Android`、`Project-HINATA/hinata-rs`（`aimeio_hinata`），详见下方[配套客户端与生态](#配套客户端与生态)。
+
+---
+
 ## 编译构建
 
 推荐使用 Debian MinGW-w64 POSIX 容器进行可复现构建：
