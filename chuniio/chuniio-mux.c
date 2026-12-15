@@ -1182,8 +1182,14 @@ static HRESULT chunidll_load(const wchar_t *path, chuniio_dll_t *chuni_dll)
     module = LoadLibraryW(path);
     if (module == NULL)
     {
-        hr = HRESULT_FROM_WIN32(GetLastError());
-        dprintf("Chuniio Mux: Failed to load IO DLL: %lx: %S\n", hr, path);
+        DWORD err = GetLastError();
+        hr = HRESULT_FROM_WIN32(err);
+        if (err == ERROR_MOD_NOT_FOUND) {
+            dprintf("Chuniio Mux: Skipping missing/unavailable IO DLL: %S\n", path);
+        } else {
+            dprintf("Chuniio Mux: Skipping unavailable IO DLL (err=%lu, hr=%lx): %S\n",
+                    (unsigned long) err, hr, path);
+        }
         goto end;
     }
 
@@ -1263,9 +1269,7 @@ static HRESULT chunidll_load(const wchar_t *path, chuniio_dll_t *chuni_dll)
     return S_OK;
 
 end:
-    chuni_dll->api_version = 0;
-    chuni_dll->module = NULL;
-    chuni_dll->path[0] = L'\0';
+    memset(chuni_dll, 0, sizeof(*chuni_dll));
     if (module != NULL)
     {
         FreeLibrary(module);
@@ -1454,7 +1458,7 @@ void chuni_io_jvs_read_coin_counter(uint16_t *out)
     // counters must stay monotonic across focus changes.
     for (size_t i = 0; i < count; i++)
     {
-        if (dll_modules[i].api_version == 0)
+        if (dll_modules[i].api_version == 0 || dll_modules[i].jvs_read_coin_counter == NULL)
             continue;
 
         val = 0;
@@ -1486,7 +1490,7 @@ void chuni_io_jvs_poll(uint8_t *out_opbtn, uint8_t *out_beams)
 
     for (size_t i = 0; i < count; i++)
     {
-        if (dll_modules[i].api_version == 0)
+        if (dll_modules[i].api_version == 0 || dll_modules[i].jvs_poll == NULL)
             continue;
 
         opbtn = 0;
@@ -1525,7 +1529,7 @@ HRESULT chuni_io_slider_init(void)
     size_t count = chuniio_mux_get_count();
     for (size_t i = 0; i < count; i++)
     {
-        if (dll_modules[i].api_version == 0)
+        if (dll_modules[i].api_version == 0 || dll_modules[i].slider_init == NULL)
             continue;
 
         dll_modules[i].slider_init();
@@ -1621,7 +1625,8 @@ void chuni_io_slider_start(chuni_io_slider_callback_t callback)
 
     for (size_t i = 0; i < count; i++)
     {
-        if (dll_modules[i].api_version == 0)
+        if (dll_modules[i].api_version == 0 || dll_modules[i].module == NULL ||
+                dll_modules[i].slider_start == NULL)
             continue;
 
         char source_name[64];
@@ -1646,7 +1651,7 @@ void chuni_io_slider_stop(void)
 
     for (size_t i = 0; i < count; i++)
     {
-        if (dll_modules[i].api_version == 0)
+        if (dll_modules[i].api_version == 0 || dll_modules[i].slider_stop == NULL)
             continue;
 
         dll_modules[i].slider_stop();
@@ -1665,7 +1670,7 @@ void chuni_io_slider_set_leds(const uint8_t *rgb)
 
     for (size_t i = 0; i < count; i++)
     {
-        if (dll_modules[i].api_version == 0)
+        if (dll_modules[i].api_version == 0 || dll_modules[i].slider_set_leds == NULL)
             continue;
 
         dll_modules[i].slider_set_leds(rgb);

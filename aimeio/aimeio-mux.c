@@ -236,7 +236,13 @@ static HRESULT aimeio_mux_load_one(const wchar_t *path, struct aimeio_mux_dll *d
 
         if (dll->module == NULL) {
             HRESULT hr = HRESULT_FROM_WIN32(error);
-            dprintf("aimeio-mux: failed to load %S: %lx\n", path, hr);
+            if (error == ERROR_MOD_NOT_FOUND) {
+                dprintf("aimeio-mux: Skipping missing/unavailable DLL: %S\n", path);
+            } else {
+                dprintf("aimeio-mux: Skipping unavailable DLL (err=%lu, hr=%lx): %S\n",
+                        (unsigned long) error, hr, path);
+            }
+            memset(dll, 0, sizeof(*dll));
             return hr;
         }
     }
@@ -356,7 +362,10 @@ uint16_t aime_io_get_api_version(void)
 HRESULT aime_io_init(void)
 {
     aimeio_mux_ensure_init();
-    return aimeio_mux_loaded_count != 0 ? S_OK : E_FAIL;
+    if (aimeio_mux_loaded_count == 0) {
+        dprintf("aimeio-mux: No sub-DLLs loaded; continuing in no-op mode\n");
+    }
+    return S_OK;
 }
 
 HRESULT aime_io_nfc_poll(uint8_t unit_no)
