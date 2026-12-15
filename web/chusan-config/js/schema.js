@@ -321,6 +321,13 @@ const BASE_SCHEMA = [
         step: '1',
         disabledWhen: values => !isEnabledValue(readValue(values, 'brokenithm', 'webServer'))
     }),
+    fieldI18n('brokenithm', 'bindLocalOnly', '仅绑定本机地址', 'Bind localhost only', {
+        group: 'main',
+        type: 'select',
+        default: '0',
+        options: yesNoOptions(),
+        advanced: true,
+    }),
 
     fieldI18n('gpio', 'enable', '启用', 'enable', {group: 'main', type: 'select', default: '1', options: boolOptions()}),
     fieldI18n('gpio', 'dipsw1', 'dipsw1', 'dipsw1', {group: 'switches', type: 'select', default: '1', options: yesNoOptions()}),
@@ -451,6 +458,13 @@ const BASE_SCHEMA = [
         advanced: true,
     }),
     fieldI18n('aime', 'felicaGen', '是否自动生成Felica', 'felicaGen', {group: 'path', type: 'select', default: '1', options: yesNoOptions(), advanced: true}),
+    fieldI18n('aime', 'ledBroadcast', '读卡器灯光局域网广播', 'LAN LED UDP broadcast', {
+        group: 'main',
+        type: 'select',
+        default: '1',
+        options: boolOptions(),
+        advanced: true,
+    }),
     fieldI18n('aime', 'scan', '模拟刷卡按键', 'scan', {group: 'input', type: 'key', default: '0x0D'}),
     fieldI18n('aime', 'fwVersion', 'fwVersion', 'fwVersion', {group: 'main', type: 'text', default: '', advanced: true}),
     fieldI18n('aime', 'hwVersion', 'hwVersion', 'hwVersion', {group: 'main', type: 'text', default: '', advanced: true}),

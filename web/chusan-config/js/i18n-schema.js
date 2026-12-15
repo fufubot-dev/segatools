@@ -338,6 +338,10 @@
                     "label": "是否自动生成 Felica",
                     "description": "当没有任何可用卡文件且 aimeGen 关闭时，自动生成一张随机 Felica 卡作为后备。"
                 },
+                "ledBroadcast": {
+                    "label": "读卡器灯光局域网广播",
+                    "description": "默认开启（1）。通过局域网 UDP 40121 广播读卡器 LED 颜色，供 AM Card Toolbox / Brokenithm-iOS 同步灯光；设为 0 可关闭广播。"
+                },
                 "scan": {
                     "label": "模拟刷卡按键",
                     "description": "按住时模拟刷卡"
@@ -422,6 +426,10 @@
                 "port": {
                     "label": "网页端口",
                     "description": "内置网页面板监听的 TCP 端口，默认 4420。"
+                },
+                "bindLocalOnly": {
+                    "label": "仅绑定本机地址",
+                    "description": "可选安全加固开关。默认关闭（0，监听局域网接口以便手机访问）；设为 1 时仅绑定 127.0.0.1，只允许本机访问。"
                 }
             },
             "led": {
@@ -830,6 +838,10 @@
                     "label": "felicaGen",
                     "description": "When no card file is available and aimeGen is disabled, generate a random FeliCa card as the fallback."
                 },
+                "ledBroadcast": {
+                    "label": "LAN LED UDP broadcast",
+                    "description": "Enabled by default (1). Broadcasts reader LED colors over LAN UDP port 40121 for AM Card Toolbox / Brokenithm-iOS LED sync. Set to 0 to disable."
+                },
                 "scan": {
                     "label": "scan",
                     "description": "Hold to simulate card scan"
@@ -914,6 +926,10 @@
                 "port": {
                     "label": "Web panel port",
                     "description": "TCP port used by the built-in web panel. Default: 4420."
+                },
+                "bindLocalOnly": {
+                    "label": "Bind localhost only",
+                    "description": "Optional hardening toggle. Disabled by default (0, listens on LAN interfaces for companion phone access); set to 1 to bind 127.0.0.1 only."
                 }
             },
             "led": {
@@ -1322,6 +1338,10 @@
                     "label": "Felica を自動生成",
                     "description": "利用可能なカードファイルがなく、aimeGen も無効な場合に、予備としてランダムな Felica カードを自動生成します。"
                 },
+                "ledBroadcast": {
+                    "label": "リーダー LED の LAN ブロードキャスト",
+                    "description": "既定では有効（1）です。AM Card Toolbox / Brokenithm-iOS との LED 同期のため、LAN の UDP 40121 へリーダー LED 色をブロードキャストします。0 で無効化できます。"
+                },
                 "scan": {
                     "label": "カードスキャンキー",
                     "description": "押している間、カードスキャンをシミュレートします。"
@@ -1406,6 +1426,10 @@
                 "port": {
                     "label": "Web パネルのポート",
                     "description": "内蔵 Web パネルが使う TCP ポートです。既定値は 4420 です。"
+                },
+                "bindLocalOnly": {
+                    "label": "ローカルホストのみにバインド",
+                    "description": "任意のセキュリティ強化設定です。既定は無効（0：スマホ接続向けに LAN 全体で待受）で、1 にすると 127.0.0.1 のみにバインドします。"
                 }
             },
             "led": {
@@ -1805,6 +1829,10 @@
                     "label": "Felica 자동 생성",
                     "description": "사용 가능한 카드 파일이 없고 aimeGen 이 꺼져 있을 때 예비용 임의 Felica 카드를 자동 생성합니다."
                 },
+                "ledBroadcast": {
+                    "label": "리더 LED LAN 브로드캐스트",
+                    "description": "기본값은 켜짐(1)입니다. AM Card Toolbox / Brokenithm-iOS 조명 동기화를 위해 LAN UDP 40121 로 리더 LED 색상을 브로드캐스트합니다. 0 으로 끄면 브로드캐스트를 중단합니다."
+                },
                 "scan": {
                     "label": "카드 스캔 키",
                     "description": "누르고 있는 동안 카드 스캔을 시뮬레이션합니다."
@@ -1880,6 +1908,10 @@
                 "port": {
                     "label": "웹 패널 포트",
                     "description": "내장 웹 패널이 사용할 TCP 포트입니다. 기본값은 4420 입니다."
+                },
+                "bindLocalOnly": {
+                    "label": "로컬호스트만 바인드",
+                    "description": "선택적 보안 강화 옵션입니다. 기본값은 꺼짐(0, 모바일 연동을 위해 LAN 전체 수신)이며 1 로 설정하면 127.0.0.1 에만 바인드합니다."
                 }
             },
             "led": {
@@ -2279,6 +2311,10 @@
                     "label": "是否自動產生 Felica",
                     "description": "當沒有任何可用卡檔且 aimeGen 關閉時，自動產生一張隨機 Felica 卡作為後備。"
                 },
+                "ledBroadcast": {
+                    "label": "讀卡器燈光區域網路廣播",
+                    "description": "預設啟用（1）。透過區域網路 UDP 40121 廣播讀卡器 LED 顏色，供 AM Card Toolbox / Brokenithm-iOS 同步燈光；設為 0 可關閉廣播。"
+                },
                 "scan": {
                     "label": "模擬刷卡按鍵",
                     "description": "按住時模擬刷卡。"
@@ -2354,6 +2390,10 @@
                 "port": {
                     "label": "Web 面板埠",
                     "description": "內建 Web 面板監聽的 TCP 埠，預設為 4420。"
+                },
+                "bindLocalOnly": {
+                    "label": "僅綁定本機位址",
+                    "description": "可選安全加固開關。預設關閉（0，監聽區域網路介面方便手機存取）；設為 1 時僅綁定 127.0.0.1，只允許本機存取。"
                 }
             },
             "led": {
@@ -2753,6 +2793,10 @@
                     "label": "係咪自動產生 Felica",
                     "description": "當冇任何可用卡檔而且 aimeGen 關咗時，會自動產生一張隨機 Felica 卡做後備。"
                 },
+                "ledBroadcast": {
+                    "label": "讀卡器燈光區域網廣播",
+                    "description": "預設開啟（1）。透過區域網 UDP 40121 廣播讀卡器 LED 顏色，畀 AM Card Toolbox / Brokenithm-iOS 同步燈光；設做 0 可以關掉廣播。"
+                },
                 "scan": {
                     "label": "模擬刷卡按鍵",
                     "description": "撳住嗰陣會模擬刷卡。"
@@ -2828,6 +2872,10 @@
                 "port": {
                     "label": "Web 面板端口",
                     "description": "內置 Web 面板監聽嘅 TCP 端口，預設係 4420。"
+                },
+                "bindLocalOnly": {
+                    "label": "只限綁定本機地址",
+                    "description": "可選安全加固開關。預設關閉（0，監聽區域網介面方便手機連線）；設做 1 時只會綁定 127.0.0.1，淨係容許本機存取。"
                 }
             },
             "led": {

@@ -107,7 +107,7 @@ See [doc/development.md](doc/development.md) for native Meson/MinGW build setup.
 
 ## LAN Zero-Config & Security Model
 
-- **Intentional zero-config LAN design**: `aimeio` listens on UDP port `40121` for companion card-reader packets and broadcasts reader LED colors to local subnet broadcast addresses, and `brokenithm` binds its optional HTTP/UDP services to LAN interfaces by default. This is intentional so companion phone apps (touch controllers, virtual card readers, LED sync) work out-of-the-box on a home LAN with zero IP setup or manual pairing.
+- **Intentional zero-config LAN & open integration design**: These local/LAN interfaces (Brokenithm HTTP/SSE/UDP, Aime UDP `40121`, LED pipe/subnet broadcast, shared-memory IPC, and Touch WebSocket) are **intentionally open for external companion apps, OBS streaming tools, and third-party programs to call and integrate with directly**. Keeping them passwordless and zero-config by default lets phone touch controllers, virtual card readers, and overlays work out-of-the-box on a home LAN without IP setup or manual pairing; on untrusted networks, tighten them on demand with `bindLocalOnly=1` / `ledBroadcast=0`.
 - **Intended environment**: These network features are designed for **localhost or a trusted home LAN only**. Do **not** expose Brokenithm or AimeIO ports to the public internet or untrusted shared networks.
 - **Built-in hardening options**:
   - `[brokenithm] bindLocalOnly=1`: Restricts Brokenithm HTTP/UDP listeners to `127.0.0.1` only (default `0`).
