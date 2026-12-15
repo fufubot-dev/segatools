@@ -99,6 +99,15 @@ See [doc/development.md](doc/development.md) for native Meson/MinGW build setup.
 - All trademarks, game titles, and product names (including SEGA, CHUNITHM, maimai, ONGEKI, Initial D, Project DIVA, Aime, etc.) are the property of their respective owners and are referenced solely for compatibility and identification purposes.
 - This repository contains **no copyrighted game binaries, firmware, encryption keys, or proprietary assets**. All code is provided **"AS IS"** without warranty of any kind, for interoperability, research, and preservation purposes only.
 
+## LAN Zero-Config & Security Model
+
+- **Intentional zero-config LAN design**: `aimeio` listens on UDP port `40121` for companion card-reader packets and broadcasts reader LED colors to local subnet broadcast addresses, and `brokenithm` binds its optional HTTP/UDP services to LAN interfaces by default. This is intentional so companion phone apps (touch controllers, virtual card readers, LED sync) work out-of-the-box on a home LAN with zero IP setup or manual pairing.
+- **Intended environment**: These network features are designed for **localhost or a trusted home LAN only**. Do **not** expose Brokenithm or AimeIO ports to the public internet or untrusted shared networks.
+- **Built-in hardening options**:
+  - `[brokenithm] bindLocalOnly=1`: Restricts Brokenithm HTTP/UDP listeners to `127.0.0.1` only (default `0`).
+  - `[aime] ledBroadcast=0`: Disables LAN UDP broadcasts for reader LED color updates (default `1`).
+  - `/api/remote/*` endpoints omit `Access-Control-Allow-Origin: *` and require an internal `X-Brokenithm-Remote: 1` header on state-changing system/network actions to block cross-site browser CSRF without affecting normal passwordless `/remote` usage.
+
 ## Scope & Support Policy
 
 - **Why certain controller IO DLLs are excluded (and vendor neutrality)**: Those IO modules are modified from vendor-provided private source code, so the code itself cannot be open-sourced without authorization. However, the underlying communication protocols can be documented/open-sourced—if you genuinely need protocol references, feel free to reach out, and we may also consider publishing a separate clean-room implementation in the future. Staying neutral across all hardware vendors is a core principle here; supporting multiple vendors' controllers within the same unified driver/multiplexer architecture is itself a reflection of that neutrality.
