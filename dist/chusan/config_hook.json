@@ -13,5 +13,9 @@
     },
     "abaas_log": {
         "enable": false
+    },
+    "net_delivery" :
+    {
+        "use_aws_signature" : false
     }
 }
