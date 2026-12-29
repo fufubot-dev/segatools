@@ -45,9 +45,10 @@
   - **`/remote`**：远程运行时插件控制面板，带滑条拖拽防打断保护。
   - *安全提示*：Brokenithm HTTP 服务仅面向本机或可信局域网使用，请勿将其端口暴露到公网。
 
-### 4. 模块化网页配置器（`web/chusan-config/`）
+### 4. 模块化网页配置器（`web/chusan-config/`）与 Segatools MCP Server（`tools/segatools-mcp/`）
 - 将原本单文件的 `config.html` 拆分为可维护的 HTML/CSS/JS 源码模块（`web/chusan-config/`），并在打包阶段由 `scripts/build-config-html.py`（`make config-html`）合并为独立单文件。
 - 支持本地 `file://` 与网页端全窗口拖放 `segatools.ini`、多语言界面，以及 OBS 浏览器源地址一键复制。
+- **Segatools MCP Server**（[tools/segatools-mcp/README.md](tools/segatools-mcp/README.md)）：零依赖 Python 3.9+ stdio MCP 服务端，支持让 Claude Desktop、Cursor、VS Code、Antigravity 等 AI 助手直接读写 `segatools_custom.ini`、排查配置问题、查看实时日志与状态、生成 OBS 叠层链接以及控制 Brokenithm。
 
 ### 5. 平台层、VFS、COM 透传与 Unity Doorstop 改进
 - **VFS 与 E 盘保护**（`platform/vfs.c`）：修复游戏本体位于 `E:` 盘时，虚拟 AMFS/AppData 规则误重定向真实游戏/Unity 资源目录的问题，并支持可配置的 `redirection0..7` 路径前缀重定向。

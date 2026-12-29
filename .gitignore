@@ -9,6 +9,8 @@ build/
 *.obj
 *.pdb
 *.dmp
+__pycache__/
+*.pyc
 tmp_*/
 .wrangler/
 languagepack.xml
