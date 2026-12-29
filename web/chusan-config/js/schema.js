@@ -437,15 +437,15 @@ const BASE_SCHEMA = [
     fieldI18n('aime', 'enable', '读卡器模式', 'Reader mode', {
         group: 'main',
         type: 'select',
-        default: '2',
+        default: '1',
         options: [
-            {value: '2', label: localeLabel('2: 自动', '2: Auto')},
             {value: '1', label: localeLabel('1: 虚拟 / DLL', '1: Virtual / DLL')},
+            {value: '2', label: localeLabel('2: 自动', '2: Auto')},
             {value: '0', label: localeLabel('0: 串口直通', '0: Native serial')},
         ],
         description: makeLocaleEntry({
-            zh: '默认 2。若检测到 COM4 读卡器存在则自动让游戏直通真实串口，否则使用虚拟 / DLL 读卡器。',
-            en: 'Default is 2. If a COM4 reader is detected, the game is allowed to use the native serial reader directly; otherwise the virtual / DLL reader path is used.'
+            zh: '默认 1（虚拟 / DLL 读卡器）。可选模式 2 为自动检测：若 COM4 存在且可独占打开则直通真实串口，否则回退到虚拟 / DLL 读卡器；模式 0 为强制串口直通。',
+            en: 'Default is 1 (virtual / DLL reader). Optional mode 2 auto-detects COM4: if COM4 exists and can be opened exclusively, passes through to native serial; otherwise falls back to the virtual / DLL reader path. Mode 0 forces native serial passthrough.'
         })
     }),
     fieldI18n('aime', 'aimePath', '虚拟Aime卡路径', 'aimePath', {group: 'path', type: 'path', default: 'DEVICE\\aime.txt', advanced: true}),

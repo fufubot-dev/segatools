@@ -45,9 +45,10 @@ Loaders, hooks, and hardware I/O emulators for SEGA Nu / ALLS platform titles.
   - **`/remote`**: Remote runtime control panel for overlay/I/O plugins with drag-safe slider controls.
   - *Security note*: The Brokenithm HTTP server is designed for local / trusted LAN use. Do not expose its port to the public internet.
 
-### 4. Modular Web Configurator (`web/chusan-config/`)
+### 4. Modular Web Configurator (`web/chusan-config/`) & Segatools MCP Server (`tools/segatools-mcp/`)
 - Split the `config.html` configurator into maintainable HTML/CSS/JS source modules (`web/chusan-config/`), bundled into a standalone single-file `config.html` during packaging via `scripts/build-config-html.py` (`make config-html`).
 - Supports full-window drag-and-drop for `segatools.ini` (both local `file://` and hosted web), multi-language UI, and one-click OBS Browser Source URL copy helpers.
+- **Segatools MCP Server** ([tools/segatools-mcp/README.md](tools/segatools-mcp/README.md)): Zero-dependency Python 3.9+ stdio MCP server that lets AI assistants (Claude Desktop, Cursor, VS Code, Antigravity, etc.) inspect and edit `segatools_custom.ini`, run config diagnostics, read live Brokenithm logs/status, generate OBS Browser Source URLs, and trigger Brokenithm remote controls.
 
 ### 5. Platform, VFS, COM Passthrough, and Unity Doorstop Improvements
 - **VFS & E: Drive Protection** (`platform/vfs.c`): Prevents `E:`/`Y:` virtual AMFS/AppData redirection from mis-redirecting real game/Unity asset directories when the game itself resides on drive `E:`, and adds configurable `redirection0..7` prefix rules.
